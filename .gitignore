@@ -1,0 +1,25 @@
+node_modules
+dist
+.output
+.vinxi
+.tanstack
+.nitro
+*.local
+.DS_Store
+coverage
+.env*
+!.env.example
+data
+
+# never commit secrets or local databases
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+*.db
+*.db-journal
+*.db-wal
+*.sqlite
+*.sqlite3
+.claude/settings.local.json
