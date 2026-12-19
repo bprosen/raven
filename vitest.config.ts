@@ -1,6 +1,6 @@
 import path from "node:path"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vitest/config"
+import { configDefaults, defineConfig } from "vitest/config"
 
 // Kept separate from vite.config.ts so tests don't boot the TanStack Start plugin.
 export default defineConfig({
@@ -13,6 +13,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts", "./src/test/mock-server.ts"],
     css: false,
+    // Playwright specs run with `pnpm e2e`, not Vitest.
+    exclude: [...configDefaults.exclude, "e2e/**"],
     // `pnpm test:coverage` (or `vitest --coverage`). Reports land in ./coverage (gitignored).
     coverage: {
       provider: "v8",

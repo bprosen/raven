@@ -1,0 +1,39 @@
+# Raven in Docker.
+#   pnpm docker:up   → the app on http://localhost:8080, data kept in the raven-data volume
+#   pnpm e2e         → builds the image, starts a throwaway copy with an empty database and
+#                      runs the Playwright suite against it (profile "e2e")
+services:
+  app:
+    build: .
+    image: raven:local
+    ports:
+      - "${RAVEN_PORT:-8080}:3000"
+    volumes:
+      - raven-data:/data
+    restart: unless-stopped
+
+  # A fresh database on every run: /data is a tmpfs owned by the image's `node` user.
+  app-e2e:
+    profiles: [e2e]
+    build: .
+    image: raven:local
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0755
+
+  e2e:
+    profiles: [e2e]
+    build:
+      context: .
+      dockerfile: e2e/Dockerfile
+    depends_on:
+      app-e2e:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://app-e2e:3000
+    shm_size: 1gb
+    volumes:
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+
+volumes:
+  raven-data:

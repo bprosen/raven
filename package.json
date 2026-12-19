@@ -8,10 +8,13 @@
     "dev": "vite dev",
     "build": "vite build",
     "start": "vite preview",
+    "serve": "node scripts/serve.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "e2e": "sh scripts/e2e-docker.sh",
+    "e2e:local": "playwright test",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
@@ -20,7 +23,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --tsconfig tsconfig.json scripts/db-seed.ts",
-    "db:reset": "tsx --tsconfig tsconfig.json scripts/db-reset.ts"
+    "db:reset": "tsx --tsconfig tsconfig.json scripts/db-reset.ts",
+    "docker:up": "docker compose up --build -d app",
+    "docker:down": "docker compose down"
   },
   "dependencies": {
     "@fontsource-variable/geist-mono": "^5.3.0",
@@ -44,6 +49,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.6",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",

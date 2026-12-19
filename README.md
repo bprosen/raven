@@ -10,19 +10,27 @@ pnpm dev       # http://localhost:3001
 
 ## Stack
 
-TanStack Start (React 19, file-based routing, server functions) · Drizzle ORM on libSQL/SQLite (`data/raven.db`, or any Turso URL in `DATABASE_URL`) · Zustand · Tailwind CSS v4 + Radix primitives · Motion for animation · Recharts · cmdk · Zod · Vitest + Testing Library · Biome · Husky.
+TanStack Start (React 19, file-based routing, server functions) · Drizzle ORM on libSQL/SQLite (`data/raven.db`, or any Turso URL in `DATABASE_URL`) · Zustand · Tailwind CSS v4 + Radix primitives · Motion for animation · Recharts · cmdk · Zod · Vitest + Testing Library · Playwright · Biome · Husky · Docker.
 
 ## Design
 
-Structured like a working product, with color and motion used deliberately rather than everywhere.
+Plain paper (light) and graphite (dark), Instrument Sans with tabular figures, ink as the primary action and one blue for links, focus and selection. Color encodes data or status, never decoration; status always comes in words; every chart has a table; motion shows what changed, then stops, and respects reduced motion.
 
-- **Palette.** Blue-black surfaces (dark) and cool paper (light), one violet accent, and fixed data colors for income, spending, needs, wants and savings. A teal-to-violet gradient appears only on the brand mark, the primary button, the active nav marker and the month-progress bar.
-- **Atmosphere.** A slow, low-contrast glow drifts behind the top of each page and takes on that section's color.
-- **Motion.** Content rises in on navigation, numbers count up, sparklines, rings, meters and charts draw in, and selection indicators slide. Nothing loops or bounces, and it all respects `prefers-reduced-motion`.
-- **Type and layout.** Geist throughout with tabular figures, plain page titles, KPI strips with hairline dividers, and solid cards with a faint hover light.
-- **Accessibility.** Status always comes as an icon plus words, never color alone, and every chart has a table view.
+The full system is in [DESIGN.md](DESIGN.md). Tokens live in `src/index.css`, the motion language in `src/lib/motion.ts`, reusable pieces in `src/components/kit`.
 
-Tokens live in `src/index.css`; the motion language in `src/lib/motion.ts`; reusable pieces in `src/components/kit`.
+## Docker
+
+```bash
+pnpm docker:up     # production image on http://localhost:8080 (RAVEN_PORT to change), data in the raven-data volume
+pnpm docker:down   # stop it; the volume is kept
+pnpm e2e           # Playwright end-to-end suite in Docker against a throwaway app with an empty database
+```
+
+The image builds with `vite build` and runs `scripts/serve.ts`, a dependency-free Node server, as the non-root `node` user, with a `/healthz` health check. The database is `/data/raven.db` inside the container; set `DATABASE_URL` to use another libSQL URL.
+
+## Working with Claude Code
+
+`CLAUDE.md` holds the coding standards and workflow, `DESIGN.md` the design rules, and `.claude/agents/` has review agents (code quality, design, accessibility, performance, tests, security) plus an e2e author.
 
 ## What changed from crow
 
@@ -44,8 +52,11 @@ Tokens live in `src/index.css`; the motion language in `src/lib/motion.ts`; reus
 | Command                           | What it does               |
 | --------------------------------- | -------------------------- |
 | `pnpm dev` / `build` / `start`    | Develop, build, preview    |
+| `pnpm serve`                      | Serve the production build |
 | `pnpm check`                      | Typecheck, lint, test      |
 | `pnpm test:coverage`              | Tests with coverage        |
+| `pnpm e2e` / `e2e:local`          | Playwright, Docker / local |
+| `pnpm docker:up` / `docker:down`  | Run the app in Docker      |
 | `pnpm db:generate` / `db:migrate` | Drizzle migrations         |
 | `pnpm db:seed` / `db:reset`       | Demo data / empty defaults |
 
