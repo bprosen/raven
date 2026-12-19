@@ -1,21 +1,60 @@
-import { useEffect, useMemo, useState } from "react"
+import { useRouter } from "@tanstack/react-router"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { PAYEE_MAX } from "@/components/dialogs/payee-field"
 import { today } from "@/domain/dates"
-import { suggestCategory } from "@/domain/payees"
+import { suggestForPayee } from "@/domain/payees"
 import {
   completeQuickEntry,
   emptyQuickFields,
   mergeQuickEntry,
   parseQuickEntry,
-  type QuickContext,
   type QuickFields,
+  quickContext,
 } from "@/domain/quick-entry"
-import { findSource, usableCategory } from "@/domain/sources"
-import type { TxType } from "@/domain/types"
+import { transactionSchema } from "@/domain/schemas"
+import type { Transaction, TxType } from "@/domain/types"
 import { UNCATEGORIZED, useBudget } from "@/store/budget-store"
 import { useUI } from "@/store/ui-store"
 
-/** Problems about the amount are left to the amount field. */
-const isAmountProblem = (p: string) => p === "Add an amount" || p.startsWith("The amount")
+const newTransactionSchema = transactionSchema.omit({ id: true })
+
+/** What the fields would save as. */
+const toTransaction = (f: QuickFields): Omit<Transaction, "id"> => ({
+  type: f.type,
+  amount: f.amount,
+  date: f.date,
+  payee: f.payee.trim(),
+  categoryId: f.categoryId || UNCATEGORIZED[f.type],
+  accountId: f.accountId,
+  tags: [],
+})
+
+const sameTransaction = (a: QuickFields, b: QuickFields) => {
+  const x = toTransaction(a)
+  const y = toTransaction(b)
+  return (
+    x.type === y.type &&
+    x.amount === y.amount &&
+    x.date === y.date &&
+    x.payee.toLowerCase() === y.payee.toLowerCase() &&
+    x.categoryId === y.categoryId &&
+    x.accountId === y.accountId
+  )
+}
+
+/** Reasons the server would refuse it, checked here so a bad write never reaches the sync queue. */
+function invalidReasons(f: QuickFields): string[] {
+  if (f.amount <= 0) return []
+  const result = newTransactionSchema.safeParse(toTransaction(f))
+  if (result.success) return []
+  const fields = new Set(result.error.issues.map((i) => String(i.path[0])))
+  const out: string[] = []
+  if (fields.has("amount")) out.push("The amount is too large")
+  if (fields.has("payee")) out.push(`The payee is too long (${PAYEE_MAX} characters at most)`)
+  if (fields.has("date")) out.push("Pick a date")
+  if (out.length === 0) out.push("This can't be saved as it is")
+  return out
+}
 
 /**
  * State for quick add. The line fills the fields as you type; the fields can
@@ -30,8 +69,8 @@ export function useQuickAdd() {
   const lastAccountId = useUI((s) => s.lastAccountId)
   const activeLast = accounts.some((a) => a.id === lastAccountId && !a.archived) ? lastAccountId : undefined
 
-  const ctx = useMemo<QuickContext>(
-    () => ({ today: today(), categories, accounts, sources, transactions }),
+  const ctx = useMemo(
+    () => quickContext({ today: today(), categories, accounts, sources, transactions }),
     [categories, accounts, sources, transactions],
   )
 
@@ -39,26 +78,33 @@ export function useQuickAdd() {
   const [fields, setFields] = useState<QuickFields>(() => emptyQuickFields(today(), activeLast))
   /** The fields as they were when the line was started; the line is laid over them. */
   const [base, setBase] = useState<QuickFields | null>(null)
+  /** Problems with the line itself (an unknown #category or @account). */
+  const [lineProblems, setLineProblems] = useState<string[]>([])
   const [added, setAdded] = useState<string[]>([])
+  /** The fields as last added, to catch an accidental second Enter. */
+  const [lastSaved, setLastSaved] = useState<QuickFields | null>(null)
+  /** Asked once about adding the same thing again; the next Add goes through. */
+  const [repeatAsked, setRepeatAsked] = useState(false)
 
   // Accounts load with the store; offer the last one used once it's known.
   useEffect(() => {
     if (activeLast) setFields((f) => (f.accountId ? f : { ...f, accountId: activeLast }))
   }, [activeLast])
 
-  const entry = text.trim() ? parseQuickEntry(text, ctx) : null
-  const problems = entry?.problems.filter((p) => !isAmountProblem(p)) ?? []
-
   const setText = (next: string) => {
     const start = base ?? fields
     setTextState(next)
+    setRepeatAsked(false)
     if (!next.trim()) {
       setFields(start)
       setBase(null)
+      setLineProblems([])
       return
     }
     if (!base) setBase(fields)
-    setFields(mergeQuickEntry(start, parseQuickEntry(next, ctx)))
+    const entry = parseQuickEntry(next, ctx, start.type)
+    setLineProblems(entry.problems)
+    setFields(mergeQuickEntry(start, entry))
   }
 
   /** Editing a field directly ends the line: what's in the fields now is what gets saved. */
@@ -66,51 +112,47 @@ export function useQuickAdd() {
     setFields((f) => ({ ...f, ...patch }))
     setTextState("")
     setBase(null)
+    setLineProblems([])
+    setRepeatAsked(false)
   }
 
   const setPayee = (payee: string) => {
     // A category picked by hand or typed with # stays; a suggested one follows the payee.
     const suggested = fields.categoryReason === "source" || fields.categoryReason === "history"
-    const touched = fields.categoryId !== "" && !suggested
-    if (touched) return edit({ payee })
-    const source = fields.type === "income" ? findSource(sources, payee) : undefined
-    const fromSource = source ? usableCategory(source, categories) : undefined
-    const fromHistory = fromSource ? undefined : suggestCategory(transactions, categories, payee, fields.type)
-    edit({
-      payee,
-      categoryId: fromSource ?? fromHistory ?? "",
-      categoryReason: fromSource ? "source" : fromHistory ? "history" : undefined,
-    })
+    if (fields.categoryId !== "" && !suggested) return edit({ payee })
+    const suggestion = suggestForPayee({ transactions, categories, sources }, payee, fields.type)
+    edit({ payee, categoryId: suggestion?.categoryId ?? "", categoryReason: suggestion?.reason })
   }
   const setCategory = (categoryId: string) => edit({ categoryId, categoryReason: undefined })
   const setType = (type: TxType) =>
     edit(type === fields.type ? {} : { type, categoryId: "", categoryReason: undefined })
 
-  const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(fields.date)
-  const ready = fields.amount > 0 && dateOk && problems.length === 0
+  const problems = [...lineProblems, ...invalidReasons(fields)]
+  const ready = fields.amount > 0 && problems.length === 0
+  const isRepeat = lastSaved !== null && sameTransaction(fields, lastSaved)
 
   const save = () => {
-    if (!ready) return false
-    const created = useBudget.getState().addTransaction({
-      type: fields.type,
-      amount: fields.amount,
-      date: fields.date,
-      payee: fields.payee.trim(),
-      categoryId: fields.categoryId || UNCATEGORIZED[fields.type],
-      accountId: fields.accountId,
-      tags: [],
-    })
+    if (!ready) return
+    if (isRepeat && !repeatAsked) {
+      setRepeatAsked(true)
+      return
+    }
+    const created = useBudget.getState().addTransaction(toTransaction(fields))
     useUI.getState().setLastAccountId(fields.accountId)
     setAdded((a) => [created.id, ...a])
+    setLastSaved(fields)
+    setRepeatAsked(false)
     // Keep the fields for the next charge; only the line goes.
     setTextState("")
     setBase(null)
-    return true
+    setLineProblems([])
   }
 
   const clear = () => {
     setTextState("")
     setBase(null)
+    setLineProblems([])
+    setRepeatAsked(false)
     setFields(emptyQuickFields(today(), activeLast))
   }
 
@@ -135,6 +177,10 @@ export function useQuickAdd() {
     setType,
     problems,
     ready,
+    /** The fields match what was just added. */
+    isRepeat,
+    /** The user has been asked once; the next Add adds it again. */
+    repeatAsked,
     save,
     clear,
     details,
@@ -143,4 +189,16 @@ export function useQuickAdd() {
     hasAccounts: accounts.some((a) => !a.archived),
     dirty: text !== "" || fields.amount > 0 || fields.payee !== "" || fields.categoryId !== "",
   }
+}
+
+/**
+ * Jumps to the quick-add line (the A shortcut and the palette command). Stays
+ * put on the Transactions page so its filters in the URL are kept.
+ */
+export function useOpenQuickAdd() {
+  const router = useRouter()
+  return useCallback(() => {
+    useUI.getState().requestQuickAdd()
+    if (router.state.location.pathname !== "/transactions") router.navigate({ to: "/transactions" })
+  }, [router])
 }

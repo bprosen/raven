@@ -8,13 +8,14 @@
  *   45 gas 12/3                    → dated 3 December (dates are month first: MM/DD/YYYY)
  *
  * The first number is the amount, `#word` picks a category, `@word` an
- * account, and today / yesterday / a weekday / a date sets the day. Whatever
- * is left is the payee.
+ * account, and a date sets the day. Whatever is left is the payee. Day words
+ * (today, yesterday, fri, sunday) only count after the payee, so "sun valley
+ * pizza" stays a payee.
  */
 import { addDays, parseISODate, toISODate, weekdayIndex } from "./dates"
 import { parseMoney } from "./money"
-import { pastPayees, suggestCategory } from "./payees"
-import { findSource, usableCategory } from "./sources"
+import { pastPayees, suggestForPayee } from "./payees"
+import { findSource } from "./sources"
 import type { Account, Category, Cents, IncomeSource, ISODate, Transaction, TxType } from "./types"
 
 export interface QuickContext {
@@ -23,6 +24,19 @@ export interface QuickContext {
   accounts: readonly Account[]
   sources: readonly IncomeSource[]
   transactions: readonly Transaction[]
+  /** Past payees of each type, most recent first (worked out once in `quickContext`). */
+  payees: Record<TxType, string[]>
+}
+
+/** Builds the context once per data change, so typing doesn't re-sort every transaction. */
+export function quickContext(data: Omit<QuickContext, "payees">): QuickContext {
+  return {
+    ...data,
+    payees: {
+      expense: pastPayees(data.transactions, "expense", 500),
+      income: pastPayees(data.transactions, "income", 500),
+    },
+  }
 }
 
 export type CategoryReason = "tag" | "source" | "history"
@@ -36,9 +50,9 @@ export interface QuickEntry {
   /** Where the category came from: typed with #, the income source, or past transactions. */
   categoryReason?: CategoryReason
   accountId?: string
-  /** Which parts the line spelled out, rather than left to defaults. */
-  given: { type: boolean; date: boolean; account: boolean }
-  /** Problems that stop it being saved, in plain words. */
+  /** The line set the type (+, an income #category or a saved source) or the day. */
+  given: { type: boolean; date: boolean }
+  /** Problems with what the line asks for (unknown #category or @account), in plain words. */
   problems: string[]
 }
 
@@ -68,8 +82,9 @@ const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
 const AMOUNT = /^[+-]?[$€£¥₹]?\d[\d.,]*$/
 const ISO = /^(\d{4})-(\d{1,2})-(\d{1,2})$/
 const SLASH = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/
-const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 const WEEKDAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+/** A date without a year this close ahead is taken as upcoming, not last year. */
+const LOOK_AHEAD_DAYS = 7
 
 /** Best match by exact name, then name prefix, then anywhere in the name. */
 function bestMatch<T extends { name: string }>(items: readonly T[], query: string): T | undefined {
@@ -88,42 +103,36 @@ function validDate(y: number, m: number, d: number): ISODate | undefined {
   return toISODate(date)
 }
 
-/**
- * A date word or number, relative to `today`. Numbers are month first
- * (MM/DD/YYYY), and dates without a year never land in the future.
- */
-export function parseDateWord(word: string, today: ISODate): ISODate | undefined {
-  const w = word.toLowerCase()
-  if (w === "today" || w === "tod") return today
-  if (w === "yesterday" || w === "yday" || w === "yest") return addDays(today, -1)
-  const weekday = w.length >= 3 ? WEEKDAYS.findIndex((d) => isWeekdayWord(w, d)) : -1
-  if (weekday >= 0) {
-    // The most recent one, counting today.
-    const back = (weekdayIndex(today) - weekday + 7) % 7
-    return addDays(today, -back)
-  }
+/** today, yesterday, yday, or a weekday ("fri", "tues", "sunday"): the most recent one, counting today. */
+function parseDayWord(w: string, today: ISODate): ISODate | undefined {
+  if (w === "today") return today
+  if (w === "yesterday" || w === "yday") return addDays(today, -1)
+  const weekday = w.length >= 3 ? WEEKDAY_NAMES.findIndex((n) => n.startsWith(w)) : -1
+  return weekday >= 0 ? addDays(today, -((weekdayIndex(today) - weekday + 7) % 7)) : undefined
+}
+
+/** MM/DD, MM/DD/YY(YY) or YYYY-MM-DD. Without a year it's the most recent one, or one in the next week. */
+function parseNumericDate(w: string, today: ISODate): ISODate | undefined {
   const iso = ISO.exec(w)
   if (iso) return validDate(Number(iso[1]), Number(iso[2]), Number(iso[3]))
   const slash = SLASH.exec(w)
-  if (slash) {
-    const month = Number(slash[1])
-    const day = Number(slash[2])
-    if (slash[3]) {
-      const y = Number(slash[3])
-      return validDate(y < 100 ? 2000 + y : y, month, day)
-    }
-    const year = parseISODate(today).getFullYear()
-    const thisYear = validDate(year, month, day)
-    if (!thisYear) return undefined
-    return thisYear > today ? validDate(year - 1, month, day) : thisYear
+  if (!slash) return undefined
+  const month = Number(slash[1])
+  const day = Number(slash[2])
+  if (slash[3]) {
+    const y = Number(slash[3])
+    return validDate(y < 100 ? 2000 + y : y, month, day)
   }
-  return undefined
+  const year = parseISODate(today).getFullYear()
+  const thisYear = validDate(year, month, day)
+  if (!thisYear) return undefined
+  return thisYear > addDays(today, LOOK_AHEAD_DAYS) ? validDate(year - 1, month, day) : thisYear
 }
 
-/** "mon", "monday", "tues", "thurs"… but not "month" or "sunny". */
-function isWeekdayWord(word: string, short: string): boolean {
-  const full = WEEKDAY_NAMES[WEEKDAYS.indexOf(short)] ?? ""
-  return full.startsWith(word)
+/** A day word or date, relative to `today`. Numbers are month first (MM/DD/YYYY). */
+export function parseDateWord(word: string, today: ISODate): ISODate | undefined {
+  const w = word.toLowerCase()
+  return parseDayWord(w, today) ?? parseNumericDate(w, today)
 }
 
 type Token =
@@ -133,50 +142,55 @@ type Token =
   | { kind: "date"; text: string; date: ISODate }
   | { kind: "word"; text: string }
 
+type Candidate = Token | { kind: "maybe-date"; text: string; date: ISODate; dayWord: boolean }
+
 function tokenize(input: string, today: ISODate): Token[] {
-  const out: Token[] = []
   let amountSeen = false
+  const raw: Candidate[] = input
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((text): Candidate => {
+      if (!amountSeen && AMOUNT.test(text)) {
+        const cents = parseMoney(text.replace(/^[+-]/, ""))
+        if (cents !== null) {
+          amountSeen = true
+          return { kind: "amount", text, cents, income: text.startsWith("+") }
+        }
+      }
+      if (text.length > 1 && text.startsWith("#")) return { kind: "category", text, query: text.slice(1) }
+      if (text.length > 1 && text.startsWith("@")) return { kind: "account", text, query: text.slice(1) }
+      const lower = text.toLowerCase()
+      const day = parseDayWord(lower, today)
+      if (day) return { kind: "maybe-date", text, date: day, dayWord: true }
+      const numeric = parseNumericDate(lower, today)
+      if (numeric) return { kind: "maybe-date", text, date: numeric, dayWord: false }
+      return { kind: "word", text }
+    })
+
+  // Day words are ordinary words when payee words follow them ("sun valley pizza").
+  const lastWord = raw.findLastIndex((t) => t.kind === "word")
   let dateSeen = false
-  for (const text of input.trim().split(/\s+/).filter(Boolean)) {
-    if (!amountSeen && AMOUNT.test(text)) {
-      const cents = parseMoney(text.replace(/^[+-]/, ""))
-      if (cents !== null) {
-        amountSeen = true
-        out.push({ kind: "amount", text, cents, income: text.startsWith("+") })
-        continue
-      }
-    }
-    if (text.length > 1 && text.startsWith("#")) {
-      out.push({ kind: "category", text, query: text.slice(1) })
-      continue
-    }
-    if (text.length > 1 && text.startsWith("@")) {
-      out.push({ kind: "account", text, query: text.slice(1) })
-      continue
-    }
-    if (!dateSeen) {
-      const date = parseDateWord(text, today)
-      if (date) {
-        dateSeen = true
-        out.push({ kind: "date", text, date })
-        continue
-      }
-    }
-    out.push({ kind: "word", text })
-  }
-  return out
+  return raw.map((t, i): Token => {
+    if (t.kind !== "maybe-date") return t
+    if (dateSeen || (t.dayWord && i < lastWord)) return { kind: "word", text: t.text }
+    dateSeen = true
+    return { kind: "date", text: t.text, date: t.date }
+  })
 }
 
-/** Reads one line of quick entry. Nothing is saved; check `problems` before adding it. */
-export function parseQuickEntry(input: string, ctx: QuickContext): QuickEntry {
+/**
+ * Reads one line of quick entry. Nothing is saved. `defaultType` is used when
+ * the line doesn't say whether it's income (the type already chosen).
+ */
+export function parseQuickEntry(input: string, ctx: QuickContext, defaultType: TxType = "expense"): QuickEntry {
   const tokens = tokenize(input, ctx.today)
   const problems: string[] = []
   const active = ctx.categories.filter((c) => !c.archived)
 
   let amount: Cents | null = null
   let explicitIncome = false
-  let date = ctx.today
-  let dateGiven = false
+  let date: ISODate | undefined
   let tagged: Category | undefined
   let accountId: string | undefined
   const words: string[] = []
@@ -185,10 +199,8 @@ export function parseQuickEntry(input: string, ctx: QuickContext): QuickEntry {
     if (t.kind === "amount") {
       amount = t.cents
       explicitIncome = t.income
-    } else if (t.kind === "date") {
-      date = t.date
-      dateGiven = true
-    } else if (t.kind === "category") {
+    } else if (t.kind === "date") date = t.date
+    else if (t.kind === "category") {
       const match = bestMatch(active, t.query)
       if (match) tagged = match
       else problems.push(`No category matches “${t.query}”`)
@@ -204,8 +216,12 @@ export function parseQuickEntry(input: string, ctx: QuickContext): QuickEntry {
 
   const typed = words.join(" ")
   const source = findSource(ctx.sources, typed)
-  const type: TxType = explicitIncome || tagged?.type === "income" || (!tagged && source) ? "income" : "expense"
   const typeGiven = explicitIncome || tagged !== undefined || source !== undefined
+  const type: TxType = !typeGiven
+    ? defaultType
+    : explicitIncome || tagged?.type === "income" || (!tagged && source)
+      ? "income"
+      : "expense"
 
   if (tagged && tagged.type !== type) {
     problems.push(`${tagged.name} is an ${tagged.type === "income" ? "income" : "expense"} category`)
@@ -215,34 +231,18 @@ export function parseQuickEntry(input: string, ctx: QuickContext): QuickEntry {
   // Keep names consistent: a saved source's spelling, else the latest past spelling.
   const k = typed.toLowerCase()
   const payee =
-    (type === "income" ? source?.name : undefined) ??
-    pastPayees(ctx.transactions, type, 500).find((p) => p.toLowerCase() === k) ??
-    typed
+    (type === "income" ? source?.name : undefined) ?? ctx.payees[type].find((p) => p.toLowerCase() === k) ?? typed
 
-  let categoryId: string | undefined
-  let categoryReason: CategoryReason | undefined
-  if (tagged) {
-    categoryId = tagged.id
-    categoryReason = "tag"
-  } else {
-    const fromSource = type === "income" && source ? usableCategory(source, ctx.categories) : undefined
-    const fromHistory = fromSource ? undefined : suggestCategory(ctx.transactions, ctx.categories, payee, type)
-    categoryId = fromSource ?? fromHistory
-    categoryReason = fromSource ? "source" : fromHistory ? "history" : undefined
-  }
-
-  if (amount === null) problems.unshift("Add an amount")
-  else if (amount <= 0) problems.unshift("The amount must be more than zero")
-
+  const suggestion = tagged ? undefined : suggestForPayee(ctx, payee, type)
   return {
     type,
     amount,
     payee,
-    date,
-    categoryId,
-    categoryReason,
+    date: date ?? ctx.today,
+    categoryId: tagged?.id ?? suggestion?.categoryId,
+    categoryReason: tagged ? "tag" : suggestion?.reason,
     accountId: accountId ?? (type === "income" ? source?.accountId : undefined),
-    given: { type: typeGiven, date: dateGiven, account: accountId !== undefined },
+    given: { type: typeGiven, date: date !== undefined },
     problems,
   }
 }
@@ -250,23 +250,28 @@ export function parseQuickEntry(input: string, ctx: QuickContext): QuickEntry {
 /**
  * Lays a line over the fields it was typed on top of: only what the line
  * spells out changes. After adding a grocery run, typing "14 yesterday" keeps
- * the payee and category and changes just the amount and day.
+ * the payee and category and changes just the amount and day. Parse the line
+ * with `base.type` as its default type.
  */
 export function mergeQuickEntry(base: QuickFields, entry: QuickEntry): QuickFields {
   const payeeGiven = entry.payee !== ""
-  const type = entry.given.type ? entry.type : payeeGiven ? "expense" : base.type
-  const tagged = entry.categoryReason === "tag"
-  const keepCategory = !tagged && !payeeGiven && type === base.type
+  const keepCategory = entry.categoryReason !== "tag" && !payeeGiven && entry.type === base.type
   return {
-    type,
+    type: entry.type,
     amount: entry.amount ?? base.amount,
     payee: payeeGiven ? entry.payee : base.payee,
     categoryId: keepCategory ? base.categoryId : (entry.categoryId ?? ""),
     categoryReason: keepCategory ? base.categoryReason : entry.categoryReason,
     date: entry.given.date ? entry.date : base.date,
-    accountId: entry.given.account || entry.accountId ? entry.accountId : base.accountId,
+    accountId: entry.accountId ?? base.accountId,
   }
 }
+
+const slug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "")
 
 /**
  * Tab completion: finishes the word being typed. `#gro` becomes `#groceries`,
@@ -277,11 +282,6 @@ export function completeQuickEntry(input: string, ctx: QuickContext): string | u
   if (!input || /\s$/.test(input)) return undefined
   const lastSpace = input.lastIndexOf(" ")
   const last = input.slice(lastSpace + 1)
-  const slug = (name: string) =>
-    name
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, "-")
-      .replace(/^-|-$/g, "")
 
   if (last.startsWith("#") || last.startsWith("@")) {
     const items = last.startsWith("#")
@@ -301,11 +301,7 @@ export function completeQuickEntry(input: string, ctx: QuickContext): string | u
   const run = tokens.slice(start).map((t) => t.text)
   if (run.length === 0) return undefined
   const partial = run.join(" ").toLowerCase()
-  const names = [
-    ...ctx.sources.map((s) => s.name),
-    ...pastPayees(ctx.transactions, "expense", 500),
-    ...pastPayees(ctx.transactions, "income", 500),
-  ]
+  const names = [...ctx.sources.map((s) => s.name), ...ctx.payees.expense, ...ctx.payees.income]
   const match = names.find((n) => n.toLowerCase().startsWith(partial) && n.length > partial.length)
   if (!match) return undefined
   // Replace the typed run (which sits at the very end of the line) with the full name.

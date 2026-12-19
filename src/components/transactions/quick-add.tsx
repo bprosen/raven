@@ -1,5 +1,6 @@
-import { CircleAlert, CornerDownLeft, Eraser, SlidersHorizontal, X } from "lucide-react"
+import { CircleAlert, CopyPlus, CornerDownLeft, Eraser, SlidersHorizontal, X } from "lucide-react"
 import { type ReactNode, useEffect, useRef } from "react"
+import { PayeeField } from "@/components/dialogs/payee-field"
 import { AccountSelect } from "@/components/kit/account-select"
 import { CategorySelect } from "@/components/kit/category-select"
 import { ItemIcon } from "@/components/kit/item-icon"
@@ -9,7 +10,7 @@ import { Segmented } from "@/components/kit/segmented"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { formatDate } from "@/domain/dates"
+import { formatDate, formatFullDate, today } from "@/domain/dates"
 import { useLocale, useMoney } from "@/hooks/use-money"
 import { cn } from "@/lib/utils"
 import { useBudget } from "@/store/budget-store"
@@ -17,6 +18,8 @@ import { useUI } from "@/store/ui-store"
 import { useQuickAdd } from "./use-quick-add"
 
 const REASON = { tag: undefined, source: "from the income source", history: "from past transactions" } as const
+
+const LABEL = "truncate text-xs text-muted-foreground"
 
 /** How many of this session's additions to list under the form. */
 const RECENT = 5
@@ -34,7 +37,7 @@ export function QuickAdd() {
   useEffect(() => {
     if (!focusRequested) return
     line.current?.focus()
-    useUI.getState().setQuickAddRequested(false)
+    useUI.getState().quickAddFocused()
   }, [focusRequested])
 
   const reason = fields.categoryReason ? REASON[fields.categoryReason] : undefined
@@ -84,7 +87,7 @@ export function QuickAdd() {
             }}
           />
           <Button type="submit" variant="default" className="h-10" disabled={!q.ready}>
-            <CornerDownLeft /> Add
+            {q.repeatAsked ? <CopyPlus /> : <CornerDownLeft />} {q.repeatAsked ? "Add again" : "Add"}
           </Button>
           <Button
             type="button"
@@ -97,6 +100,13 @@ export function QuickAdd() {
             <span className="max-sm:hidden">Details</span>
           </Button>
         </div>
+
+        {q.repeatAsked && (
+          <p role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <CircleAlert aria-hidden className="size-3.5 text-warn" />
+            Same as the one you just added. Press Enter again to add it a second time, or change the amount or date.
+          </p>
+        )}
 
         {q.problems.length > 0 && (
           <ul className="grid gap-1">
@@ -133,13 +143,14 @@ export function QuickAdd() {
           <Field label="Date" htmlFor="qa-date" className="sm:col-span-2 xl:w-36">
             <Input id="qa-date" type="date" value={fields.date} onChange={(e) => q.edit({ date: e.target.value })} />
           </Field>
-          <Field
-            label="Payee"
-            htmlFor="qa-payee"
-            className={cn("col-span-2 xl:min-w-36 xl:flex-1", !q.hasAccounts && "sm:col-span-3")}
-          >
-            <PayeeInput value={fields.payee} onChange={q.setPayee} />
-          </Field>
+          <PayeeField
+            id="qa-payee"
+            type={fields.type}
+            value={fields.payee}
+            onChange={q.setPayee}
+            labelClassName={LABEL}
+            className={cn("col-span-2 min-w-0 xl:min-w-36 xl:flex-1", !q.hasAccounts && "sm:col-span-3")}
+          />
           <Field
             label={reason ? `Category · ${reason}` : "Category"}
             htmlFor="qa-category"
@@ -188,7 +199,7 @@ function Field({
   return (
     <div className={cn("grid min-w-0 gap-1.5", className)}>
       {htmlFor ? (
-        <Label htmlFor={htmlFor} className="truncate text-xs text-muted-foreground">
+        <Label htmlFor={htmlFor} className={LABEL}>
           {label}
         </Label>
       ) : (
@@ -196,29 +207,6 @@ function Field({
       )}
       {children}
     </div>
-  )
-}
-
-/** Payee box offering payees you've used before. */
-function PayeeInput({ value, onChange }: { value: string; onChange: (name: string) => void }) {
-  const transactions = useBudget((s) => s.transactions)
-  const names = [...new Set(transactions.map((t) => t.payee.trim()).filter(Boolean))].slice(0, 100)
-  return (
-    <>
-      <Input
-        id="qa-payee"
-        placeholder="Store, person…"
-        autoComplete="off"
-        list="qa-payees"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      <datalist id="qa-payees">
-        {names.map((p) => (
-          <option key={p} value={p} />
-        ))}
-      </datalist>
-    </>
   )
 }
 
@@ -235,7 +223,8 @@ function AddedRow({ id, onUndo }: { id: string; onUndo: () => void }) {
         {t.payee || category?.name}
         <span className="text-muted-foreground">
           {" "}
-          · {category?.name} · {formatDate(t.date, locale)}
+          · {category?.name} ·{" "}
+          {t.date.slice(0, 4) === today().slice(0, 4) ? formatDate(t.date, locale) : formatFullDate(t.date, locale)}
         </span>
       </span>
       <span className="num">{money(t.type === "income" ? t.amount : -t.amount, { signed: t.type === "income" })}</span>

@@ -128,6 +128,75 @@ describe("Quick add", () => {
     expect(within(dialog).getByLabelText("Category")).toHaveTextContent("Groceries")
   })
 
+  it("asks before adding the same transaction twice in a row", async () => {
+    const { user } = await renderApp("/transactions")
+    const before = count()
+    await user.type(line(), "12 corner market{Enter}")
+    expect(count()).toBe(before + 1)
+
+    // A second Enter with nothing changed only asks.
+    await user.keyboard("{Enter}")
+    expect(count()).toBe(before + 1)
+    expect(screen.getByRole("status")).toHaveTextContent("Same as the one you just added")
+
+    // A third adds it on purpose.
+    await user.click(screen.getByRole("button", { name: "Add again" }))
+    expect(count()).toBe(before + 2)
+  })
+
+  it("doesn't ask when something changed since the last add", async () => {
+    const { user } = await renderApp("/transactions")
+    const before = count()
+    await user.type(line(), "12 corner market{Enter}")
+    await user.type(line(), "13{Enter}")
+    expect(count()).toBe(before + 2)
+    expect(screen.queryByRole("status")).not.toBeInTheDocument()
+  })
+
+  it("stays income when you type a payee after choosing Income", async () => {
+    const { user } = await renderApp("/transactions")
+    await user.click(within(form()).getByRole("radio", { name: "Income" }))
+    await user.type(line(), "500 freelance logo{Enter}")
+    expect(byAmount(500_00)).toMatchObject({ type: "income", payee: "freelance logo" })
+  })
+
+  it("keeps a payee within what the server accepts", async () => {
+    await renderApp("/transactions")
+    expect(field("Payee")).toHaveAttribute("maxLength", "200")
+  })
+
+  it("won't add a payee longer than the server accepts", async () => {
+    const { user } = await renderApp("/transactions")
+    const before = count()
+    await user.type(line(), `5 ${"x".repeat(201)}{Enter}`)
+    expect(screen.getByText("The payee is too long (200 characters at most)")).toBeInTheDocument()
+    expect(count()).toBe(before)
+  })
+
+  it("shows the year for an added transaction from another year", async () => {
+    const { user } = await renderApp("/transactions")
+    await user.type(line(), "5 bagel 2025-03-04{Enter}")
+    const recent = screen.getByRole("region", { name: "Added just now" })
+    expect(within(recent).getByText(/Mar 4, 2025/)).toBeInTheDocument()
+  })
+
+  it("keeps the Transactions filters when A is pressed there", async () => {
+    const { user, router } = await renderApp("/transactions?type=expense&q=market")
+    await user.keyboard("a")
+    await waitFor(() => expect(line()).toHaveFocus())
+    expect(router.state.location.search).toMatchObject({ type: "expense", q: "market" })
+  })
+
+  it("focuses the line when Quick add is chosen in the palette", async () => {
+    const { user, router } = await renderApp("/")
+    await user.keyboard("{Meta>}k{/Meta}")
+    const palette = await screen.findByRole("dialog", { name: "Command palette" })
+    await user.click(within(palette).getByRole("option", { name: /Quick add/ }))
+    await waitFor(() => expect(router.state.location.pathname).toBe("/transactions"))
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Command palette" })).not.toBeInTheDocument())
+    await waitFor(() => expect(line()).toHaveFocus())
+  })
+
   it("jumps to the line with A from any page", async () => {
     const { user, router } = await renderApp("/")
     await user.keyboard("a")

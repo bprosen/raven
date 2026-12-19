@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { today } from "@/domain/dates"
-import { suggestCategory } from "@/domain/payees"
+import { suggestForPayee } from "@/domain/payees"
 import { findSource, usableCategory } from "@/domain/sources"
 import { type SplitPart, splitGroup, splitIsComplete, splitRemainder } from "@/domain/splits"
 import type { Cents, IncomeSource, Transaction, TxType } from "@/domain/types"
@@ -81,10 +81,9 @@ export function useTransactionForm() {
       const source = f.type === "income" ? findSource(sources, name) : undefined
       const next = { ...f, payee: name, accountId: f.accountId ?? source?.accountId }
       if (touched) return next
-      const fromSource = source ? usableCategory(source, categories) : undefined
-      const fromHistory = fromSource ? undefined : suggestCategory(transactions, categories, name, f.type)
-      setSuggested(Boolean(fromHistory))
-      return { ...next, categoryId: fromSource ?? fromHistory ?? "" }
+      const suggestion = suggestForPayee({ transactions, categories, sources }, name, f.type)
+      setSuggested(suggestion?.reason === "history")
+      return { ...next, categoryId: suggestion?.categoryId ?? "" }
     })
 
   /** Picked a saved source: fills name, category, account and (if none typed yet) the usual amount. */

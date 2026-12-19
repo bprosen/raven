@@ -7,6 +7,7 @@ import {
   parseQuickEntry,
   type QuickContext,
   type QuickFields,
+  quickContext,
 } from "./quick-entry"
 import { defaultCategories } from "./seed"
 import type { Transaction } from "./types"
@@ -24,18 +25,19 @@ const tx = (payee: string, categoryId: string, date = "2026-12-01", type: Transa
   tags: [],
 })
 
-const ctx = (over: Partial<QuickContext> = {}): QuickContext => ({
-  today: TODAY,
-  categories: defaultCategories(),
-  accounts: [
-    { id: "a-visa", name: "Visa card", kind: "credit", openingBalance: 0, openedOn: "2020-01-01" },
-    { id: "a-chk", name: "Checking", kind: "checking", openingBalance: 0, openedOn: "2020-01-01" },
-    { id: "a-old", name: "Old savings", kind: "savings", openingBalance: 0, openedOn: "2020-01-01", archived: true },
-  ],
-  sources: [{ id: "src-acme", name: "Acme payroll", categoryId: "cat-salary", accountId: "a-chk" }],
-  transactions: [tx("Corner Market", "cat-groceries"), tx("Corner Market", "cat-groceries", "2026-12-05")],
-  ...over,
-})
+const ctx = (over: Partial<Omit<QuickContext, "payees">> = {}): QuickContext =>
+  quickContext({
+    today: TODAY,
+    categories: defaultCategories(),
+    accounts: [
+      { id: "a-visa", name: "Visa card", kind: "credit", openingBalance: 0, openedOn: "2020-01-01" },
+      { id: "a-chk", name: "Checking", kind: "checking", openingBalance: 0, openedOn: "2020-01-01" },
+      { id: "a-old", name: "Old savings", kind: "savings", openingBalance: 0, openedOn: "2020-01-01", archived: true },
+    ],
+    sources: [{ id: "src-acme", name: "Acme payroll", categoryId: "cat-salary", accountId: "a-chk" }],
+    transactions: [tx("Corner Market", "cat-groceries"), tx("Corner Market", "cat-groceries", "2026-12-05")],
+    ...over,
+  })
 
 describe("parseQuickEntry", () => {
   it("reads an amount and payee, and suggests the category from history", () => {
@@ -47,7 +49,7 @@ describe("parseQuickEntry", () => {
       categoryId: "cat-groceries",
       categoryReason: "history",
       accountId: undefined,
-      given: { type: false, date: false, account: false },
+      given: { type: false, date: false },
       problems: [],
     })
   })
@@ -103,15 +105,33 @@ describe("parseQuickEntry", () => {
     expect(parseQuickEntry("9 snacks @old", ctx()).problems).toEqual(["No account matches “old”"])
   })
 
-  it("asks for an amount when there isn't one", () => {
-    expect(parseQuickEntry("corner market", ctx()).problems).toEqual(["Add an amount"])
-    expect(parseQuickEntry("0 corner market", ctx()).problems).toEqual(["The amount must be more than zero"])
+  it("leaves a missing amount to the amount field", () => {
+    expect(parseQuickEntry("corner market", ctx())).toMatchObject({ amount: null, problems: [] })
+  })
+
+  it("uses the type already chosen when the line doesn't say", () => {
+    expect(parseQuickEntry("500 freelance logo", ctx(), "income")).toMatchObject({ type: "income" })
+    expect(parseQuickEntry("500 freelance logo", ctx())).toMatchObject({ type: "expense" })
   })
 
   it("reads date words", () => {
     expect(parseQuickEntry("5 bus yesterday", ctx())).toMatchObject({ date: "2026-12-16", payee: "bus" })
     expect(parseQuickEntry("5 bus 12/3", ctx()).date).toBe("2026-12-03")
     expect(parseQuickEntry("5 bus 12/03/2026", ctx()).date).toBe("2026-12-03")
+    expect(parseQuickEntry("12 lunch yesterday #dining", ctx())).toMatchObject({ date: "2026-12-16", payee: "lunch" })
+    expect(parseQuickEntry("today", ctx()).date).toBe(TODAY)
+  })
+
+  it("only reads day words after the payee, so they can start a name", () => {
+    expect(parseQuickEntry("8.99 sun valley pizza", ctx())).toMatchObject({
+      payee: "sun valley pizza",
+      date: TODAY,
+      given: { date: false },
+    })
+    expect(parseQuickEntry("20 sunday brunch", ctx()).payee).toBe("sunday brunch")
+    expect(parseQuickEntry("8.99 pizza sun", ctx())).toMatchObject({ payee: "pizza", date: "2026-12-13" })
+    // Numbers are dates wherever they are.
+    expect(parseQuickEntry("5 12/3 bus", ctx())).toMatchObject({ payee: "bus", date: "2026-12-03" })
   })
 })
 
@@ -126,6 +146,8 @@ describe("parseDateWord", () => {
   })
 
   it("doesn't mistake ordinary words for weekdays", () => {
+    expect(parseDateWord("tod", TODAY)).toBeUndefined()
+    expect(parseDateWord("yest", TODAY)).toBeUndefined()
     expect(parseDateWord("month", TODAY)).toBeUndefined()
     expect(parseDateWord("sunny", TODAY)).toBeUndefined()
     expect(parseDateWord("mo", TODAY)).toBeUndefined()
@@ -137,9 +159,11 @@ describe("parseDateWord", () => {
     expect(parseDateWord("20/12", TODAY)).toBeUndefined()
   })
 
-  it("puts a date without a year in the past", () => {
-    expect(parseDateWord("12/20", TODAY)).toBe("2025-12-20")
+  it("puts a date without a year in the past, unless it's in the next week", () => {
+    expect(parseDateWord("12/26", TODAY)).toBe("2025-12-26")
     expect(parseDateWord("1/5", TODAY)).toBe("2026-01-05")
+    expect(parseDateWord("12/18", TODAY)).toBe("2026-12-18")
+    expect(parseDateWord("12/24", TODAY)).toBe("2026-12-24")
   })
 
   it("reads full dates and rejects impossible ones", () => {
@@ -181,7 +205,7 @@ describe("mergeQuickEntry", () => {
     date: "2026-12-10",
     accountId: "a-visa",
   }
-  const merge = (line: string, base = groceries) => mergeQuickEntry(base, parseQuickEntry(line, ctx()))
+  const merge = (line: string, base = groceries) => mergeQuickEntry(base, parseQuickEntry(line, ctx(), base.type))
 
   it("fills empty fields from the line", () => {
     expect(merge("12.50 corner market yesterday", emptyQuickFields(TODAY))).toEqual({
@@ -215,6 +239,11 @@ describe("mergeQuickEntry", () => {
 
   it("switches to income and drops the expense category for a leading +", () => {
     expect(merge("+20")).toMatchObject({ type: "income", amount: 20_00, categoryId: "" })
+  })
+
+  it("stays income when a new payee is typed on income fields", () => {
+    const pay = merge("2400 acme payroll", emptyQuickFields(TODAY))
+    expect(merge("500 freelance logo", pay)).toMatchObject({ type: "income", payee: "freelance logo", categoryId: "" })
   })
 
   it("keeps income fields when only an amount is typed", () => {

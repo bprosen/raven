@@ -1,5 +1,5 @@
-import { useNavigate } from "@tanstack/react-router"
 import { useEffect } from "react"
+import { useOpenQuickAdd } from "@/components/transactions/use-quick-add"
 import { useBudget } from "@/store/budget-store"
 import { useUI } from "@/store/ui-store"
 
@@ -17,7 +17,7 @@ export function useShortcuts() {
   const setPalette = useUI((s) => s.setPaletteOpen)
   const openTx = useUI((s) => s.openTransaction)
   const shift = useBudget((s) => s.shiftMonth)
-  const navigate = useNavigate()
+  const openQuickAdd = useOpenQuickAdd()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -32,12 +32,11 @@ export function useShortcuts() {
         openTx()
       } else if (e.key === "a") {
         e.preventDefault()
-        useUI.getState().setQuickAddRequested(true)
-        navigate({ to: "/transactions" })
+        openQuickAdd()
       } else if (e.key === "[") shift(-1)
       else if (e.key === "]") shift(1)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [setPalette, openTx, shift, navigate])
+  }, [setPalette, openTx, shift, openQuickAdd])
 }

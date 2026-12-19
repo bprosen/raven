@@ -15,9 +15,12 @@ interface UIState {
   lastAccountId?: string
   setLastAccountId: (id: string | undefined) => void
 
-  /** Set to move focus to the quick-add box once it's on screen. */
+  /** Set to move focus to the quick-add line once it's on screen. */
   quickAddRequested: boolean
-  setQuickAddRequested: (requested: boolean) => void
+  /** Closes the palette and asks the quick-add line to take focus. */
+  requestQuickAdd: () => void
+  /** The quick-add line has taken focus. */
+  quickAddFocused: () => void
 }
 
 /** Ephemeral UI state shared across routes (overlays any page can open). */
@@ -33,5 +36,6 @@ export const useUI = create<UIState>()((set) => ({
   setLastAccountId: (lastAccountId) => set({ lastAccountId }),
 
   quickAddRequested: false,
-  setQuickAddRequested: (quickAddRequested) => set({ quickAddRequested, paletteOpen: false }),
+  requestQuickAdd: () => set({ quickAddRequested: true, paletteOpen: false }),
+  quickAddFocused: () => set({ quickAddRequested: false }),
 }))

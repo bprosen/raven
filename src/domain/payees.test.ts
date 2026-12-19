@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { pastPayees, suggestCategory } from "./payees"
+import { pastPayees, suggestCategory, suggestForPayee } from "./payees"
 import { defaultCategories } from "./seed"
 import type { Transaction } from "./types"
 
@@ -58,5 +58,32 @@ describe("payee suggestions", () => {
     ]
     expect(pastPayees(txs, "expense")).toEqual(["Corner Market", "Cafe"])
     expect(pastPayees(txs, "expense", 1)).toEqual(["Corner Market"])
+  })
+})
+
+describe("suggestForPayee", () => {
+  const sources = [{ id: "src-acme", name: "Acme payroll", categoryId: "cat-salary" }]
+  const transactions = [
+    tx("2026-11-01", "Corner market", "cat-groceries"),
+    tx("2026-11-02", "Acme payroll", "cat-side", "income"),
+  ]
+
+  it("prefers a saved income source's category for income", () => {
+    expect(suggestForPayee({ transactions, categories, sources }, "acme payroll", "income")).toEqual({
+      categoryId: "cat-salary",
+      reason: "source",
+    })
+  })
+
+  it("falls back to past transactions, and ignores sources for spending", () => {
+    expect(suggestForPayee({ transactions, categories, sources }, "Corner market", "expense")).toEqual({
+      categoryId: "cat-groceries",
+      reason: "history",
+    })
+    expect(suggestForPayee({ transactions, categories, sources: [] }, "Acme payroll", "income")).toEqual({
+      categoryId: "cat-side",
+      reason: "history",
+    })
+    expect(suggestForPayee({ transactions, categories, sources }, "Nobody", "expense")).toBeUndefined()
   })
 })
