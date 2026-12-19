@@ -4,7 +4,6 @@ import type { ReactNode } from "react"
 import { rise } from "@/lib/motion"
 import type { Tone } from "@/lib/nav"
 import { cn } from "@/lib/utils"
-import { useSpotlight } from "./panel"
 import { Sparkline } from "./progress"
 
 interface StatProps {
@@ -22,9 +21,9 @@ interface StatProps {
   className?: string
 }
 
-/** Wraps Stat cells into one bordered strip with hairline dividers. */
+/** Lays Stat cells out in one strip: a rule above, 1 px dividers between. The next section brings the rule below. */
 export const STAT_STRIP =
-  "grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border shadow-(--card-shadow) sm:grid-cols-2 xl:grid-cols-4"
+  "stat-strip grid grid-cols-1 gap-px border-y border-border bg-border sm:grid-cols-2 xl:grid-cols-4"
 
 /** A headline figure: label, value, change vs last period, optional trend. Lives in a STAT_STRIP. */
 export function Stat({
@@ -39,26 +38,18 @@ export function Stat({
   tone = "violet",
   className,
 }: StatProps) {
-  const onPointerMove = useSpotlight()
   return (
-    <motion.div
-      variants={rise}
-      onPointerMove={onPointerMove}
-      className={cn("spotlight bg-surface px-5 py-4", `tone-${tone}`, className)}
-    >
-      <div className="flex items-center gap-2 text-[0.8125rem] text-muted-foreground">
-        <span className="size-1.5 rounded-full bg-(--tone)" aria-hidden />
-        {label}
-      </div>
+    <motion.div variants={rise} className={cn(`tone-${tone}`, className)}>
+      <div className="eyebrow">{label}</div>
       <div className="mt-1.5 flex items-end justify-between gap-3">
-        <div className="display text-[1.625rem]">{value}</div>
+        <div className="display text-[1.75rem]">{value}</div>
         {trend && <Sparkline values={trend} />}
       </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem]">
         {delta !== undefined && <Delta value={delta} upIsGood={upIsGood} format={deltaFormat} />}
-        <span className="text-faint">{delta !== undefined ? deltaLabel : hint}</span>
+        <span className="text-muted-foreground">{delta !== undefined ? deltaLabel : hint}</span>
       </div>
-      {delta !== undefined && hint && <div className="mt-0.5 text-xs text-faint">{hint}</div>}
+      {delta !== undefined && hint && <div className="mt-0.5 text-[0.8125rem] text-muted-foreground">{hint}</div>}
     </motion.div>
   )
 }

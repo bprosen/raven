@@ -16,20 +16,20 @@ export function Rail() {
   const pathname = usePathname()
   const openPalette = useUI((s) => s.setPaletteOpen)
   return (
-    <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 border-r border-border bg-surface/60 backdrop-blur-xl lg:block">
+    <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 border-r border-border bg-background lg:block">
       <nav aria-label="Main" className="flex h-full flex-col px-3 py-4">
         <Link
           to="/"
           className="mb-5 flex items-center gap-2.5 rounded-md px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <RavenMark className="size-6" />
-          <span className="text-[0.9375rem] font-semibold tracking-tight">Raven</span>
+          <span className="text-[0.9375rem] font-semibold tracking-[-0.01em]">Raven</span>
         </Link>
 
         <button
           type="button"
           onClick={() => openPalette(true)}
-          className="mb-4 flex h-8 items-center gap-2 rounded-md border border-border bg-background px-2.5 text-[0.8125rem] text-muted-foreground transition-colors hover:text-foreground"
+          className="mb-4 flex h-9 items-center gap-2 rounded-md border border-input bg-background px-2.5 text-[0.8125rem] text-muted-foreground transition-colors hover:text-foreground"
         >
           <Search className="size-3.5" aria-hidden />
           <span className="flex-1 text-left">Search</span>
@@ -59,13 +59,13 @@ function RailLink({ item, active }: { item: NavItem; active: boolean }) {
         to={item.to}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex h-8 items-center gap-2.5 rounded-md px-2 text-[0.8125rem] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-          active ? "text-foreground" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+          "relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium outline-none transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+          active ? "text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
         )}
       >
         {active && (
           <motion.span layoutId="rail-active" className="absolute inset-0 rounded-md bg-muted" transition={spring}>
-            <span className="absolute top-1.5 bottom-1.5 left-0 w-[2px] rounded-full sheen-bg" />
+            <span className="absolute top-2 bottom-2 left-0 w-[3px] bg-link" />
           </motion.span>
         )}
         <Icon className="relative size-4" aria-hidden />
@@ -81,7 +81,7 @@ export function MobileDock() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between border-t border-border bg-background/85 backdrop-blur-xl px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between border-t border-border bg-background px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
     >
       {[...NAV, SETTINGS_NAV].map((item) => {
         const active = pathname === item.to
@@ -93,16 +93,12 @@ export function MobileDock() {
             aria-label={item.label}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative grid h-11 flex-1 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              active ? "text-foreground" : "text-faint",
+              "relative grid h-11 flex-1 place-items-center rounded-md outline-none focus-visible:outline-2 focus-visible:outline-ring",
+              active ? "text-foreground" : "text-muted-foreground",
             )}
           >
             {active && (
-              <motion.span
-                layoutId="dock-active"
-                className="absolute top-0 h-[2px] w-6 rounded-full sheen-bg"
-                transition={spring}
-              />
+              <motion.span layoutId="dock-active" className="absolute top-0 h-[3px] w-6 bg-link" transition={spring} />
             )}
             <Icon className="size-5" aria-hidden />
           </Link>
@@ -123,7 +119,7 @@ export function ThemeToggle({ wide = false }: { wide?: boolean }) {
       onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label={label}
       className={cn(
-        "flex h-8 items-center gap-2.5 overflow-hidden rounded-md px-2 text-[0.8125rem] font-medium text-muted-foreground outline-none transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        "flex h-9 items-center gap-2.5 overflow-hidden rounded-md px-2.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
         !wide && "w-9 justify-center px-0",
       )}
     >
@@ -157,7 +153,7 @@ export function Kbd({ children, className }: { children: React.ReactNode; classN
   return (
     <kbd
       className={cn(
-        "inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded border border-border bg-surface px-1 font-sans text-[0.6875rem] font-medium text-faint",
+        "inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-sm border border-border bg-background px-1 font-sans text-[0.6875rem] font-medium text-faint",
         className,
       )}
     >

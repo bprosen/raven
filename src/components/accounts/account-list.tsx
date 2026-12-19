@@ -56,7 +56,7 @@ export function AccountList({
         {rows.map(({ account, balance }) => (
           <li
             key={account.id}
-            className="flex items-center gap-3 border-b border-hairline px-5 py-3 transition-colors last:border-b-0 hover:bg-muted/30"
+            className="flex items-center gap-3 border-b border-hairline py-3 transition-colors last:border-b-0 hover:bg-muted"
           >
             <span
               className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"

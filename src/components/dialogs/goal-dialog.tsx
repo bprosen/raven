@@ -137,7 +137,7 @@ export function GoalDialog({
                   aria-pressed={form.color === c}
                   onClick={() => set("color", c)}
                   className={cn(
-                    "size-7 rounded-full bg-(--tone) ring-offset-2 ring-offset-popover transition",
+                    "size-7 rounded-sm bg-(--tone) ring-offset-2 ring-offset-popover transition",
                     `tone-${c}`,
                     form.color === c ? "ring-2 ring-foreground" : "",
                   )}
@@ -202,7 +202,7 @@ export function GoalDialog({
             </div>
           )}
 
-          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-hairline bg-muted/30 p-3.5 text-sm transition-colors hover:bg-muted/50">
+          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-md border border-input p-3.5 text-sm transition-colors hover:bg-muted">
             <span>
               <span className="font-medium">Emergency fund</span>
               <span className="block text-xs text-muted-foreground">Count toward months-of-expenses coverage</span>

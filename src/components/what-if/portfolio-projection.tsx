@@ -84,7 +84,7 @@ export function PortfolioProjection({
 
         <label
           className={cn(
-            "flex items-center justify-between gap-4 rounded-xl border border-hairline bg-muted/30 p-3.5 text-sm",
+            "flex items-center justify-between gap-4 border-y border-border py-3.5 text-sm",
             extra <= 0 && "opacity-60",
           )}
         >

@@ -146,7 +146,7 @@ function GoalsPage() {
               variants={rise}
               type="button"
               onClick={openNew}
-              className="grid min-h-56 place-items-center rounded-xl border border-dashed border-border text-sm text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
+              className="grid min-h-56 place-items-center rounded-md border border-dashed border-input text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <span className="flex items-center gap-2 font-medium">
                 <Plus className="size-4" /> Add goal

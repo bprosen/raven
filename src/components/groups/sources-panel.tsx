@@ -34,7 +34,7 @@ export function SourcesPanel({ onEdit }: { onEdit: (draft: SourceDraft) => void 
       }
     >
       {sources.length === 0 ? (
-        <p className="border-t border-hairline px-5 py-6 text-sm text-muted-foreground">
+        <p className="border-t border-hairline py-6 text-sm text-muted-foreground">
           No sources yet. Add your employer or clients here, or save one while adding income.
         </p>
       ) : (
@@ -44,7 +44,7 @@ export function SourcesPanel({ onEdit }: { onEdit: (draft: SourceDraft) => void 
             return (
               <li
                 key={s.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 border-b border-hairline px-5 py-3 text-sm transition-colors last:border-b-0 hover:bg-muted/30 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_7rem_7rem_2.5rem]"
+                className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 border-b border-hairline py-3 text-sm transition-colors last:border-b-0 hover:bg-muted md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_7rem_7rem_2.5rem]"
               >
                 <span className="truncate font-medium">{s.name}</span>
                 <span className="truncate text-muted-foreground max-md:hidden">

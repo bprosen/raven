@@ -44,7 +44,7 @@ export function Ledger({
         return (
           <section key={g.date ?? "all"} aria-label={g.date ?? "Transactions"}>
             {g.date && (
-              <header className="sticky top-[5.25rem] z-[1] flex items-center justify-between border-b border-hairline bg-popover/80 px-5 py-2">
+              <header className="sticky top-[5.25rem] z-[1] flex items-center justify-between border-b border-hairline bg-popover/80 py-2">
                 <span className="text-xs font-semibold">
                   {parseISODate(g.date).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}
                 </span>
@@ -95,7 +95,7 @@ export function LedgerRow({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
       className={cn(
-        "group relative flex items-center gap-3 border-b border-hairline px-3 py-2.5 transition-colors last:border-b-0 hover:bg-muted/40 sm:px-5",
+        "group relative flex items-center gap-3 border-b border-hairline py-2.5 transition-colors last:border-b-0 hover:bg-muted",
         selected && "bg-accent/40 hover:bg-accent/50",
       )}
     >
@@ -129,7 +129,7 @@ export function LedgerRow({
             {row.account && <span className="hidden truncate sm:inline">· {row.account.name}</span>}
             {row.note && <span className="hidden truncate text-faint sm:inline">· {row.note}</span>}
             {tags.map((t) => (
-              <span key={t} className="hidden rounded-full border border-border px-1.5 text-[0.65rem] sm:inline">
+              <span key={t} className="hidden rounded-sm border border-border px-1.5 text-xs sm:inline">
                 #{t}
               </span>
             ))}

@@ -10,7 +10,6 @@ import {
 import { MotionConfig, motion } from "motion/react"
 import type { ReactNode } from "react"
 import { TransactionDialog } from "@/components/dialogs/transaction-dialog"
-import { Backdrop } from "@/components/shell/backdrop"
 import { CommandPalette } from "@/components/shell/command-palette"
 import { MobileDock, Rail } from "@/components/shell/navigation"
 import { FAVICON } from "@/components/shell/raven-mark"
@@ -36,7 +35,7 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Raven · Budget" },
       { name: "description", content: "Personal budgeting." },
-      { name: "theme-color", content: "#121220" },
+      { name: "theme-color", content: "#12161b" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -79,7 +78,6 @@ function RootLayout() {
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
         <TooltipProvider delayDuration={250}>
-          <Backdrop />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
@@ -90,7 +88,10 @@ function RootLayout() {
             <Rail />
             <div className="flex min-w-0 flex-1 flex-col">
               <TopBar />
-              <main id="main" className="mx-auto w-full max-w-[1320px] flex-1 px-3 pt-6 pb-24 md:px-8 md:pt-8 lg:pb-16">
+              <main
+                id="main"
+                className="mx-auto w-full max-w-[1320px] flex-1 px-[18px] pt-6 pb-24 md:px-10 md:pt-10 lg:pb-16"
+              >
                 {/* Re-keyed per page so every page plays its entrance. */}
                 <motion.div
                   key={pathname}
@@ -138,13 +139,13 @@ function NotFound() {
 function LoadError({ error, reset }: ErrorComponentProps) {
   return (
     <div className="grid h-dvh place-items-center p-6">
-      <div className="surface grid max-w-lg gap-3 rounded-xl p-6 text-sm">
+      <div className="surface grid max-w-lg gap-3 p-6 text-sm">
         <h1 className="text-lg font-semibold">Couldn't load your data</h1>
         <p className="text-muted-foreground">
           The server or database didn't respond. Check <code className="font-mono">DATABASE_URL</code> in{" "}
           <code className="font-mono">.env</code> and the terminal running <code className="font-mono">pnpm dev</code>.
         </p>
-        <pre className="overflow-auto rounded-xl bg-muted p-3 font-mono text-xs">
+        <pre className="overflow-auto bg-muted p-3 font-mono text-xs">
           {error instanceof Error ? error.message : String(error)}
         </pre>
         <Button className="justify-self-start" onClick={reset}>

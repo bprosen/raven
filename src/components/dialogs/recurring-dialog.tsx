@@ -182,7 +182,7 @@ export function RecurringDialog({
             <p className="-mt-2 text-sm text-(--bad)">The end date is before the first date.</p>
           )}
 
-          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-hairline bg-muted/30 p-3.5 text-sm transition-colors hover:bg-muted/50">
+          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-md border border-input p-3.5 text-sm transition-colors hover:bg-muted">
             <span>
               <span className="font-medium">Active</span>
               <span className="block text-xs text-muted-foreground">Paused rules don't schedule or post anything</span>

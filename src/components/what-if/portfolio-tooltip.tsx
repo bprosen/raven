@@ -34,7 +34,7 @@ export function PortfolioTooltip({
     </div>
   )
   return (
-    <div className="min-w-52 rounded-xl border border-border bg-popover px-3.5 py-2.5 text-xs text-popover-foreground shadow-(--overlay-shadow)">
+    <div className="min-w-52 rounded-md border border-border bg-popover px-3.5 py-2.5 text-xs text-popover-foreground shadow-(--overlay-shadow)">
       <div className="mb-1.5 font-medium">{p.month === 0 ? "Today" : `In ${horizonLabel(p.month)}`}</div>
       <div className="grid gap-1">
         {row("Expected", "var(--income)", money(p.balance, { cents: false }))}

@@ -26,15 +26,8 @@ export function BudgetVsActualChart({ data }: { data: { name: string; budget: nu
             cursor={{ fill: "var(--muted)", opacity: 0.6 }}
             content={<MoneyTooltip series={BVA_SERIES} />}
           />
-          <Bar dataKey="budget" fill={BVA_SERIES.budget.color} radius={[0, 3, 3, 0]} maxBarSize={8} {...ANIM} />
-          <Bar
-            dataKey="spent"
-            fill="var(--spending)"
-            radius={[2, 6, 6, 2]}
-            maxBarSize={10}
-            {...ANIM}
-            animationBegin={0}
-          />
+          <Bar dataKey="budget" fill={BVA_SERIES.budget.color} radius={0} maxBarSize={8} {...ANIM} />
+          <Bar dataKey="spent" fill="var(--spending)" radius={0} maxBarSize={10} {...ANIM} animationBegin={0} />
         </BarChart>
       </ChartContainer>
     </div>

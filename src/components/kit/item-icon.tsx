@@ -171,7 +171,7 @@ export function IconPicker({ value, onChange }: { value: IconKey; onChange: (ico
           onClick={() => onChange(key)}
           className={cn(
             "grid aspect-square place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-            value === key && "bg-accent text-foreground ring-1 ring-primary",
+            value === key && "bg-accent text-foreground ring-1 ring-link",
           )}
         >
           <ItemIcon icon={key} />

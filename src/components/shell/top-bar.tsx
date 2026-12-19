@@ -17,8 +17,8 @@ export function TopBar() {
   const openPalette = useUI((s) => s.setPaletteOpen)
   useUnsavedWarning()
   return (
-    <div className="sticky top-0 z-30 border-b border-border bg-background/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center gap-1 px-3 sm:gap-2 md:px-8">
+    <div className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center gap-1 px-3 sm:gap-2 md:px-10">
         <Link to="/" className="flex items-center gap-2 pl-1 lg:hidden" aria-label="Raven home">
           <RavenMark className="size-7" />
         </Link>

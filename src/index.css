@@ -1,24 +1,35 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
 
+/* Instrument Sans, latin subset, variable 400–700. License: assets/fonts/OFL.txt */
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("./assets/fonts/instrument-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /*
  * Raven design tokens.
  *
- * Blue-black surfaces (Night) and cool paper (Dawn), a violet accent for
- * primary actions, focus and selection, and a small set of data colors that
- * always mean the same thing (income, spending, needs, wants, savings).
+ * Plain paper (light) and graphite (dark). Ink is the primary action; one
+ * blue marks links, focus and selection. Data colors always mean the same
+ * thing: needs is the main series, then wants, savings & debt, income and
+ * unassigned. Status colors (good, warn, bad) only ever sit beside words.
  *
- * Color moves in only a few deliberate places: the brand mark, the primary
- * button, the active nav marker and a slow glow behind the page (the
- * "sheen", teal → indigo → violet). Everything else stays calm.
+ * Shape: 4 px corners on controls, square corners on data. Sections are
+ * separated by a 1 px rule, not a card. Shadows only on things that float.
  */
 @theme inline {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
   --color-background: var(--background);
@@ -43,12 +54,14 @@
   --color-hairline: var(--hairline);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-link: var(--link);
 
   --color-income: var(--income);
   --color-spending: var(--spending);
   --color-needs: var(--needs);
   --color-wants: var(--wants);
   --color-savings: var(--savings);
+  --color-unassigned: var(--unassigned);
   --color-good: var(--good);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
@@ -60,132 +73,135 @@
   --color-rose: var(--rose);
   --color-teal: var(--teal);
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 0.875rem;
-  --radius-3xl: 1rem;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
+  --ease-out-expo: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* ---------------------------------- Dawn ---------------------------------- */
+/* ---------------------------------- Light --------------------------------- */
 :root {
   color-scheme: light;
-  --background: oklch(0.978 0.005 275);
-  --foreground: oklch(0.21 0.02 275);
-  --surface: oklch(1 0 0);
-  --surface-2: oklch(0.965 0.006 275);
-  --popover: oklch(1 0 0);
-  --primary: oklch(0.52 0.2 282);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.008 275);
-  --muted: oklch(0.95 0.008 275);
-  --muted-foreground: oklch(0.49 0.02 275);
-  --faint: oklch(0.62 0.015 275);
-  --accent: oklch(0.94 0.035 282);
-  --destructive: oklch(0.55 0.19 25);
-  --border: oklch(0.21 0.006 260 / 0.1);
-  --hairline: oklch(0.21 0.006 260 / 0.065);
-  --input: oklch(0.21 0.006 260 / 0.15);
-  --ring: oklch(0.52 0.2 282);
-  --gridline: oklch(0.21 0.02 275 / 0.07);
-  --card-shadow: 0 1px 2px oklch(0.21 0.006 260 / 0.05);
-  --overlay-shadow: 0 12px 32px -8px oklch(0.21 0.006 260 / 0.18), 0 2px 6px oklch(0.21 0.006 260 / 0.06);
+  --background: #ffffff;
+  --foreground: #141a21;
+  --surface: #ffffff;
+  --surface-2: #f5f6f7;
+  --popover: #ffffff;
+  /* Ink: the primary action is the text color. */
+  --primary: #141a21;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f6f7;
+  --muted: #f5f6f7;
+  --muted-foreground: #535d68;
+  --faint: #66707b;
+  --accent: #eaf0f8;
+  --destructive: #b42318;
+  /* Rule between sections and rows. */
+  --border: #e2e5e8;
+  --hairline: #e2e5e8;
+  /* Border of inputs and secondary buttons. */
+  --input: #bfc6cd;
+  /* Links, focus and selection. */
+  --link: #1d4f91;
+  --ring: #1d4f91;
+  --track: #e9ecef;
+  --gridline: #e2e5e8;
+  --card-shadow: none;
+  --overlay-shadow: 0 12px 32px -8px rgb(20 26 33 / 0.18), 0 2px 6px rgb(20 26 33 / 0.06);
 
-  --income: #5b45d6;
-  --spending: #d13f5f;
-  --needs: #2470d6;
-  --wants: #d9692b;
-  --savings: #13976a;
-  --good: #1f7f55;
-  --warn: #a96a00;
-  --bad: #c03b4e;
+  --needs: #1f3b63;
+  --spending: #1f3b63;
+  --wants: #c8862b;
+  --savings: #3e8c7e;
+  --income: #9db2ce;
+  --unassigned: #c9cfd6;
+  --good: #1e6b4b;
+  --warn: #8a5700;
+  --bad: #b42318;
 
-  --violet: #6a5acd;
-  --sky: #2f74b5;
-  --emerald: #23875f;
-  --amber: #b07a12;
-  --rose: #b84a6a;
-  --teal: #237f80;
+  /* Goal colors: small marks only. */
+  --violet: #5b4f96;
+  --sky: #1d4f91;
+  --emerald: #1e6b4b;
+  --amber: #c8862b;
+  --rose: #a3364f;
+  --teal: #3e8c7e;
 
   /* Ink on top of data-colored fills. */
-  --on-data: #fff;
-
-  --sheen-1: #14b8a6;
-  --sheen-2: #4f46e5;
-  --sheen-3: #8b5cf6;
-  --glow-opacity: 0.2;
+  --on-data: #ffffff;
 }
 
-/* ---------------------------------- Night --------------------------------- */
+/* ---------------------------------- Dark ---------------------------------- */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.15 0.016 275);
-  --foreground: oklch(0.955 0.006 275);
-  --surface: oklch(0.185 0.018 275 / 0.82);
-  --surface-2: oklch(0.215 0.02 275);
-  --popover: oklch(0.205 0.02 275);
-  --primary: oklch(0.67 0.17 282);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.245 0.02 275);
-  --muted: oklch(0.24 0.02 275);
-  --muted-foreground: oklch(0.7 0.018 275);
-  --faint: oklch(0.55 0.018 275);
-  --accent: oklch(0.28 0.05 282);
-  --destructive: oklch(0.68 0.16 22);
-  --border: oklch(1 0 0 / 0.08);
-  --hairline: oklch(1 0 0 / 0.055);
-  --input: oklch(1 0 0 / 0.12);
-  --ring: oklch(0.67 0.17 282);
-  --gridline: oklch(1 0 0 / 0.06);
+  --background: #12161b;
+  --foreground: #e9ecef;
+  --surface: #12161b;
+  --surface-2: #1a1f26;
+  --popover: #1a1f26;
+  --primary: #e9ecef;
+  --primary-foreground: #12161b;
+  --secondary: #1a1f26;
+  --muted: #1a1f26;
+  --muted-foreground: #a8b1bb;
+  --faint: #8c96a1;
+  --accent: #1d2a3b;
+  --destructive: #f28b80;
+  --border: #282f37;
+  --hairline: #282f37;
+  --input: #46505b;
+  --link: #93b8ea;
+  --ring: #93b8ea;
+  --track: #282f37;
+  --gridline: #282f37;
   --card-shadow: none;
-  --overlay-shadow: 0 16px 40px -8px oklch(0 0 0 / 0.55), 0 0 0 1px oklch(1 0 0 / 0.06);
+  --overlay-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.55), 0 0 0 1px #282f37;
 
-  --income: #a091ff;
-  --spending: #f2738f;
-  --needs: #5ea2ff;
-  --wants: #f59a55;
-  --savings: #3fcf96;
-  --good: #3fcf96;
-  --warn: #f2b84b;
-  --bad: #f2738f;
+  --needs: #86a9da;
+  --spending: #86a9da;
+  --wants: #e0a84f;
+  --savings: #4f9f90;
+  --income: #57729a;
+  --unassigned: #4a545f;
+  --good: #6cc79e;
+  --warn: #e5b25a;
+  --bad: #f28b80;
 
-  --violet: #a091ff;
-  --sky: #5ea2ff;
-  --emerald: #3fcf96;
-  --amber: #f2b84b;
-  --rose: #f27aa2;
-  --teal: #36c9c2;
+  --violet: #a99be0;
+  --sky: #93b8ea;
+  --emerald: #6cc79e;
+  --amber: #e0a84f;
+  --rose: #e88aa0;
+  --teal: #4f9f90;
 
-  --on-data: oklch(0.16 0.02 275);
-
-  --sheen-1: #2dd4bf;
-  --sheen-2: #6366f1;
-  --sheen-3: #a78bfa;
-  --glow-opacity: 0.42;
+  --on-data: #12161b;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/60;
+    @apply border-border outline-ring;
   }
   html {
     @apply font-sans antialiased;
-    font-feature-settings: "cv11";
+    font-variant-numeric: tabular-nums;
     scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground;
     min-height: 100dvh;
     font-size: 0.875rem;
+    line-height: 1.25rem;
   }
   ::selection {
-    background: color-mix(in oklab, var(--primary) 28%, transparent);
+    background: color-mix(in oklab, var(--link) 22%, transparent);
+  }
+  a:not([class]) {
+    color: var(--link);
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -207,58 +223,51 @@
 }
 
 @layer components {
-  /* The one surface: solid, hairline border, faint shadow in Dawn. */
+  /* A bordered block for the few things that are not a section (errors, empty states). */
   .surface {
-    background: var(--surface);
+    background: var(--background);
     border: 1px solid var(--border);
-    box-shadow: var(--card-shadow);
-    backdrop-filter: blur(12px);
   }
 
-  /*
-   * Hover light: a soft accent glow under the pointer (--mx/--my set by
-   * useSpotlight). Subtle on purpose; only on interactive-feeling panels.
-   */
-  .spotlight {
-    position: relative;
-    isolation: isolate;
-  }
-  .spotlight::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 300ms ease;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--primary) 7%, transparent), transparent 45%);
-  }
-  .spotlight:hover::before {
-    opacity: 1;
-  }
-
-  /* Large figures: tight tracking, tabular, semibold. */
+  /* Headline figures: tight tracking, tabular, medium weight. */
   .display {
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: -0.025em;
-    line-height: 1.05;
+    line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
   .num {
     font-variant-numeric: tabular-nums;
   }
-  /* Small secondary label above a value or section. */
+  /*
+   * A row of figures between two rules, split by 1 px dividers (the grid's
+   * gap shows the border color). The first cell of each row sits flush left.
+   */
+  .stat-strip > * {
+    background: var(--background);
+    padding: 1rem 1.25rem 1rem 0;
+  }
+  @media (width >= 40rem) {
+    .stat-strip > * { padding-left: 1.25rem; }
+    .stat-strip > :nth-child(odd) { padding-left: 0; }
+  }
+  @media (width >= 80rem) {
+    .stat-strip > :nth-child(odd) { padding-left: 1.25rem; }
+    .stat-strip > :nth-child(4n + 1) { padding-left: 0; }
+  }
+
+  /* Small secondary label above a value or section (13/500). */
   .eyebrow {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
     font-weight: 500;
     color: var(--muted-foreground);
   }
 }
 
 /*
- * Tones: goal colors and per-page identity. `.tone-<name>` sets --tone;
- * used only for small marks (dots, rings), never large fills.
+ * Tones: goal colors. `.tone-<name>` sets --tone; used only for small marks
+ * (dots, rings), never large fills.
  */
 @layer utilities {
   .tone-violet { --tone: var(--violet); }
@@ -276,14 +285,9 @@
     color: var(--tone, var(--foreground));
   }
   .tone-solid {
-    background: color-mix(in oklab, var(--tone) 16%, var(--surface));
+    background: color-mix(in oklab, var(--tone) 14%, var(--background));
     color: var(--foreground);
   }
-}
-
-/* The accent gradient: brand mark, primary button, active markers. */
-@utility sheen-bg {
-  background: linear-gradient(120deg, var(--sheen-1), var(--sheen-2) 45%, var(--sheen-3));
 }
 
 /*
@@ -309,18 +313,7 @@
   to { opacity: 0; }
 }
 
-@keyframes drift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(4%, 3%, 0) scale(1.08); }
-  100% { transform: translate3d(-3%, 5%, 0) scale(0.96); }
-}
-
-@keyframes pulse-ring {
-  0% { transform: scale(0.8); opacity: 0.6; }
-  100% { transform: scale(2.2); opacity: 0; }
-}
-
-/* Range slider: thin track filled to the thumb (--fill set inline). */
+/* Range slider: thin square track filled to the thumb (--fill set inline). */
 @layer components {
   .range {
     -webkit-appearance: none;
@@ -329,41 +322,42 @@
     height: 20px;
     background: transparent;
     cursor: pointer;
-    --track: linear-gradient(90deg, var(--primary) var(--fill, 0%), var(--muted) var(--fill, 0%));
+    --range-track: linear-gradient(90deg, var(--foreground) var(--fill, 0%), var(--track) var(--fill, 0%));
   }
   .range:focus-visible {
     outline: none;
   }
   .range::-webkit-slider-runnable-track {
     height: 4px;
-    border-radius: 999px;
-    background: var(--track);
+    background: var(--range-track);
   }
   .range::-moz-range-track {
     height: 4px;
-    border-radius: 999px;
-    background: var(--track);
+    background: var(--range-track);
   }
   .range::-webkit-slider-thumb {
     -webkit-appearance: none;
-    margin-top: -6px;
-    width: 16px;
-    height: 16px;
+    margin-top: -7px;
+    width: 18px;
+    height: 18px;
     border-radius: 999px;
-    background: white;
-    border: 1px solid oklch(0 0 0 / 0.15);
-    box-shadow: 0 1px 3px oklch(0 0 0 / 0.25);
+    background: var(--background);
+    border: 2px solid var(--foreground);
   }
   .range::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     border-radius: 999px;
-    background: white;
-    border: 1px solid oklch(0 0 0 / 0.15);
-    box-shadow: 0 1px 3px oklch(0 0 0 / 0.25);
+    background: var(--background);
+    border: 2px solid var(--foreground);
   }
   .range:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent);
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .range:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 

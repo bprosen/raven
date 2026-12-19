@@ -125,7 +125,7 @@ function BudgetPage() {
                 <li key={g} className="grid gap-2">
                   <div className="flex items-baseline justify-between text-sm">
                     <span className="flex items-center gap-2">
-                      <span className="size-2.5 rounded-full" style={{ background: GROUP_COLOR[g] }} aria-hidden />
+                      <span className="size-2.5" style={{ background: GROUP_COLOR[g] }} aria-hidden />
                       {GROUP_LABEL[g]}
                     </span>
                     <span className="num">

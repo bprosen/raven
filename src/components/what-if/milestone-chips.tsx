@@ -19,7 +19,7 @@ export function MilestoneChips({ points }: { points: PortfolioPoint[] }) {
         <span
           key={h.target}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+            "inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium",
             h.month === null ? "bg-muted text-muted-foreground" : "tone-chip",
           )}
         >

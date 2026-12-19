@@ -24,7 +24,7 @@ export function TransfersPanel({ onEdit }: { onEdit: (transfer: Transfer) => voi
   return (
     <Panel flush title="Transfers" description="Money moved between your accounts. Not counted as income or spending.">
       {transfers.length === 0 ? (
-        <p className="border-t border-hairline px-5 py-6 text-sm text-muted-foreground">
+        <p className="border-t border-hairline py-6 text-sm text-muted-foreground">
           No transfers yet. Use one for card payments or moving money into savings.
         </p>
       ) : (
@@ -32,7 +32,7 @@ export function TransfersPanel({ onEdit }: { onEdit: (transfer: Transfer) => voi
           {transfers.slice(0, limit).map((t) => (
             <li
               key={t.id}
-              className="group flex items-center gap-3 border-b border-hairline px-5 py-2.5 text-sm transition-colors last:border-b-0 hover:bg-muted/30"
+              className="group flex items-center gap-3 border-b border-hairline py-2.5 text-sm transition-colors last:border-b-0 hover:bg-muted"
             >
               <span className="w-20 shrink-0 text-xs text-muted-foreground">{formatDate(t.date, locale)}</span>
               <span className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -65,7 +65,7 @@ export function TransfersPanel({ onEdit }: { onEdit: (transfer: Transfer) => voi
         </ul>
       )}
       {transfers.length > limit && (
-        <div className="border-t border-hairline px-5 py-2">
+        <div className="border-t border-hairline py-2">
           <Button variant="ghost" size="sm" onClick={() => setLimit((l) => l + PAGE * 3)}>
             Show more ({transfers.length - limit} older)
           </Button>
