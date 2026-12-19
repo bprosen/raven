@@ -82,7 +82,7 @@ export function RuleSplitPanel({ month, className }: { month: MonthKey; classNam
             return (
               <li key={r.group} className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2">
-                  <span className="size-2.5 rounded-full" style={{ background: GROUP_COLOR[r.group] }} aria-hidden />
+                  <span className="size-2.5" style={{ background: GROUP_COLOR[r.group] }} aria-hidden />
                   {GROUP_LABEL[r.group]}
                 </span>
                 <span className="num flex items-baseline gap-2">

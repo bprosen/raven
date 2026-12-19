@@ -52,7 +52,7 @@ export function TooltipCard({
   footer?: ReactNode
 }) {
   return (
-    <div className="min-w-44 rounded-xl border border-border bg-popover px-3.5 py-2.5 text-xs text-popover-foreground shadow-(--overlay-shadow)">
+    <div className="min-w-44 rounded-md border border-border bg-popover px-3.5 py-2.5 text-xs text-popover-foreground shadow-(--overlay-shadow)">
       {title !== undefined && <div className="mb-2 font-semibold">{title}</div>}
       <div className="grid gap-1.5">{children}</div>
       {footer && <div className="mt-2 border-t border-hairline pt-2">{footer}</div>}
@@ -63,7 +63,7 @@ export function TooltipCard({
 export function TooltipRow({ color, label, children }: { color: string; label: ReactNode; children: ReactNode }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />
+      <span className="size-2 shrink-0" style={{ background: color }} />
       <span className="text-muted-foreground">{label}</span>
       <span className="num ml-auto pl-4 font-medium">{children}</span>
     </div>

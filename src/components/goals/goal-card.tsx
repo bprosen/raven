@@ -1,21 +1,21 @@
 import {
   Archive,
-  CalendarClock,
-  CircleCheckBig,
+  Check,
   HandCoins,
   Link2,
   MoreHorizontal,
+  OctagonAlert,
   Pencil,
-  Target,
   Trash2,
-  TrendingUp,
+  TriangleAlert,
 } from "lucide-react"
 import { motion } from "motion/react"
 import { useEffect, useRef } from "react"
 import { toast } from "sonner"
 import { Money } from "@/components/kit/animated-number"
 import { IconTile } from "@/components/kit/item-icon"
-import { Ring } from "@/components/kit/progress"
+import type { StatusInfo } from "@/components/kit/progress"
+import { Ring, StatusText } from "@/components/kit/progress"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -31,13 +31,13 @@ import { rise } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { useBudget } from "@/store/budget-store"
 
-export const STATUS: Record<GoalStatus, { label: string; color: string; icon: typeof Target }> = {
-  done: { label: "Reached", color: "var(--good)", icon: CircleCheckBig },
-  "on-track": { label: "On track", color: "var(--good)", icon: TrendingUp },
-  behind: { label: "Behind", color: "var(--warn)", icon: CalendarClock },
-  overdue: { label: "Past due", color: "var(--bad)", icon: CalendarClock },
-  open: { label: "No deadline", color: "var(--muted-foreground)", icon: Target },
-}
+export const STATUS = {
+  done: { label: "Reached", color: "var(--good)", icon: Check },
+  "on-track": { label: "On track", color: "var(--muted-foreground)" },
+  behind: { label: "Behind", color: "var(--warn)", icon: TriangleAlert, strong: true },
+  overdue: { label: "Past due", color: "var(--bad)", icon: OctagonAlert, strong: true },
+  open: { label: "No deadline", color: "var(--muted-foreground)" },
+} satisfies Record<GoalStatus, StatusInfo>
 
 export function GoalCard({
   progress: p,
@@ -71,20 +71,13 @@ export function GoalCard({
   return (
     <motion.article
       variants={rise}
-      className={cn("surface relative flex flex-col overflow-hidden rounded-xl", `tone-${goal.color}`)}
+      className={cn("relative flex flex-col border-t border-foreground", `tone-${goal.color}`)}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-24"
-        style={{
-          background: "linear-gradient(180deg, color-mix(in oklab, var(--tone) 12%, transparent), transparent)",
-        }}
-      />
-      <header className="relative flex items-start gap-3 p-5 pb-2">
+      <header className="relative flex items-start gap-3 pt-4 pb-2">
         <IconTile icon={goal.icon} color="var(--tone)" className="size-10" />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold">{goal.name}</h3>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          <h3 className="truncate text-lg leading-6 font-semibold">{goal.name}</h3>
+          <p className="mt-0.5 truncate text-[0.8125rem] text-muted-foreground">
             {deadline ? `By ${deadline}` : "No deadline"}
             {goal.emergency && " · Emergency fund"}
           </p>
@@ -125,7 +118,7 @@ export function GoalCard({
         </DropdownMenu>
       </header>
 
-      <div className="relative flex items-center gap-5 px-5 py-3">
+      <div className="relative flex items-center gap-5 py-3">
         <Ring ratio={p.ratio} label={`${goal.name} progress`} size={64} stroke={6}>
           <span className="num text-sm font-semibold">{Math.floor(Math.min(1, p.ratio) * 100)}%</span>
         </Ring>
@@ -134,22 +127,16 @@ export function GoalCard({
             <Money value={p.saved} />
           </div>
           <div className="num mt-1 text-sm text-muted-foreground">of {money(goal.target, { cents: false })}</div>
-          <span
-            className="mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
-            style={{ color: status.color, background: `color-mix(in oklab, ${status.color} 14%, transparent)` }}
-          >
-            <status.icon className="size-3" aria-hidden />
-            {status.label}
-          </span>
+          <StatusText info={status} className="mt-2" />
         </div>
       </div>
 
-      <dl className="relative mx-5 grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-lg border border-border p-2.5">
+      <dl className="relative grid grid-cols-2 border-y border-border text-xs">
+        <div className="py-3 pr-3">
           <dt className="eyebrow">
             {p.status === "done" ? "Status" : p.needed !== null ? "Needed / mo" : "Remaining"}
           </dt>
-          <dd className="num mt-1 text-sm font-semibold">
+          <dd className="num mt-1 text-[0.9375rem] font-semibold">
             {p.status === "done"
               ? "Complete"
               : p.needed !== null
@@ -157,16 +144,16 @@ export function GoalCard({
                 : money(p.remaining, { cents: false })}
           </dd>
         </div>
-        <div className="rounded-lg border border-border p-2.5">
+        <div className="border-l border-border py-3 pl-4">
           <dt className="eyebrow">{category ? "Your pace / mo" : "Finish"}</dt>
-          <dd className="num mt-1 truncate text-sm font-semibold">
+          <dd className="num mt-1 truncate text-[0.9375rem] font-semibold">
             {category ? money(p.pace, { cents: false }) : (deadline ?? "Whenever")}
           </dd>
         </div>
       </dl>
 
-      <div className="relative mt-auto grid gap-3 p-5 pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+      <div className="relative mt-auto grid gap-3 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[0.8125rem] text-muted-foreground">
           <span className="flex min-w-0 items-center gap-1 truncate">
             {category ? (
               <>

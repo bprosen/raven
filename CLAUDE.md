@@ -63,12 +63,15 @@ Routes are file-based in `src/routes/`; `routeTree.gen.ts` is generated, so neve
 
 **Design system.** Tokens are in `src/index.css`; the motion language is in `src/lib/motion.ts`.
 
-- Data colors (`--income`, `--spending`, `--needs`, `--wants`, `--savings`, `--good`/`--warn`/`--bad`) encode data only.
-- The teal→violet gradient (`sheen-bg`) is reserved for the brand mark, the primary button, the active nav marker and the month progress bar.
-- Status is always icon plus words, never color alone.
+- Type is Instrument Sans with tabular figures, self-hosted from `src/assets/fonts/` (keep `OFL.txt` beside it). Sizes: headline figure 66/500, page title 30/600, section title 18/600, summary sentence 17/400, table and body 15/400, labels 13/500.
+- Ink (`bg-primary`, the text color) is the primary action. One blue (`--link`, `text-link`) marks links, focus and selection. There is no gradient.
+- Data colors encode data only: `--needs` is the main series (and `--spending`), then `--wants`, `--savings` (savings & debt), `--income`, `--unassigned`. `--good`/`--warn`/`--bad` are status colors and always sit beside words.
+- Status is always words, with an icon only when it needs a decision (close to limit, over, no budget, behind, past due) or confirms one (funded, reached). Never color alone. Use `StatusText`/`StatusLabel` from `kit/progress.tsx`.
+- Shape: 4 px corners on controls, square corners on data (bars, swatches, tables). Sections are separated by a 1 px rule (`Panel`), not a card. Shadows only on things that float: menus, dialogs and toasts.
+- Usage bars (`Meter`) fill in the main series; money past the limit is red and the scale shrinks so the limit sits where the fill ends; a tick marks an even pace.
 - Category and goal icons are keys from `domain/icons.ts`, drawn as Lucide line icons by `kit/item-icon.tsx` (`ItemIcon`, `IconTile`, `IconPicker`). No emoji in the UI. A new icon needs a key, a component and a label.
 - Every chart sits in a `ChartPanel` with a `DataTable` twin.
-- Motion must respect reduced motion (the root uses `<MotionConfig reducedMotion="user">`): no looping animations, no list-item cascades.
+- Motion shows what changed, then stops: sections rise 10 px in 0.5 s, bars fill, lines draw left to right, overflow arrives last, dialogs slide in from the right in 0.32 s. It must respect reduced motion (the root uses `<MotionConfig reducedMotion="user">`): no looping animations, no list-item cascades.
 - Copy is plain and factual, with no cute headlines.
 
 ## Rules

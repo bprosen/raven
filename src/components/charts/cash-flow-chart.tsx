@@ -59,8 +59,8 @@ export function CashFlowChart({ data, height = 300 }: { data: MonthPoint[]; heig
               />
             }
           />
-          <Bar dataKey="income" fill="var(--income)" radius={[3, 3, 0, 0]} maxBarSize={14} {...ANIM} />
-          <Bar dataKey="spending" fill="var(--spending)" radius={[3, 3, 0, 0]} maxBarSize={14} {...ANIM} />
+          <Bar dataKey="income" fill="var(--income)" radius={0} maxBarSize={14} {...ANIM} />
+          <Bar dataKey="spending" fill="var(--spending)" radius={0} maxBarSize={14} {...ANIM} />
           <Line
             dataKey="net"
             type="monotone"

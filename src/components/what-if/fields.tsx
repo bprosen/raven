@@ -66,7 +66,7 @@ export function SliderField({
 /** A projected figure with an optional "was" comparison. */
 export function Figure({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-border p-3">
+    <div className="border-t border-border pt-3">
       <dt className="eyebrow">{label}</dt>
       <dd className="display mt-1 text-lg">{value}</dd>
       {sub && <dd className="text-xs text-muted-foreground">{sub}</dd>}

@@ -22,7 +22,7 @@ export function BulkBar({ selected, onDone }: { selected: Set<string>; onDone: (
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 80, opacity: 0, scale: 0.95 }}
           transition={spring}
-          className="fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-xl flex-wrap items-center gap-2 rounded-xl border border-border bg-popover p-2 pl-4 shadow-(--overlay-shadow) lg:bottom-6"
+          className="fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-xl flex-wrap items-center gap-2 rounded-md border border-border bg-popover p-2 pl-4 shadow-(--overlay-shadow) lg:bottom-6"
           role="toolbar"
           aria-label="Selected transactions"
         >

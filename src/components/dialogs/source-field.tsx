@@ -40,8 +40,8 @@ export function SourceField({
               aria-pressed={selected?.id === s.id}
               onClick={() => onPick(s)}
               className={cn(
-                "h-7 rounded-full border border-border px-3 text-xs transition-colors hover:bg-muted",
-                selected?.id === s.id && "border-transparent bg-accent text-foreground ring-1 ring-primary",
+                "h-7 rounded-sm border border-border px-3 text-xs transition-colors hover:bg-muted",
+                selected?.id === s.id && "border-link bg-accent text-foreground",
               )}
             >
               {s.name}

@@ -66,7 +66,7 @@ export function RulePanel() {
           {BUDGET_GROUPS.map((g) => (
             <div key={g} className="grid gap-1.5">
               <Label htmlFor={`rule-${g}`} className="flex items-center gap-2">
-                <span className="size-2.5 rounded-full" style={{ background: GROUP_COLOR[g] }} aria-hidden />
+                <span className="size-2.5" style={{ background: GROUP_COLOR[g] }} aria-hidden />
                 {GROUP_LABEL[g]}
               </Label>
               <div className="relative">

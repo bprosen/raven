@@ -25,8 +25,8 @@ export function ThemePicker() {
           <label
             key={t.value}
             className={cn(
-              "relative grid cursor-pointer gap-2 rounded-lg border p-1.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-              active ? "border-primary" : "border-border hover:border-foreground/25",
+              "relative grid cursor-pointer gap-2 rounded-lg border p-1.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+              active ? "border-link ring-1 ring-link" : "border-border hover:border-input",
             )}
           >
             <input

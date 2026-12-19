@@ -40,7 +40,7 @@ export function BudgetCell({ category, value }: { category: Category; value: Cen
       <MoneyInput
         commitOnBlur
         aria-label={`${category.name} budget this month`}
-        className={cn("h-9 w-28 rounded-lg", overridden && "border-(--primary)/50 bg-(--primary)/8")}
+        className={cn("h-9 w-28 rounded-lg", overridden && "border-link bg-accent")}
         value={value}
         onValueChange={(v) => v !== value && setBudget(month, category.id, v === category.defaultBudget ? null : v)}
       />
@@ -76,7 +76,7 @@ export function SectionTitle({
   const money = useMoney()
   return (
     <span className="flex items-center gap-2.5">
-      <span className="size-3 rounded-full" style={{ background: color }} aria-hidden />
+      <span className="size-3" style={{ background: color }} aria-hidden />
       {label}
       <span className="num text-xs font-normal text-muted-foreground">
         {money(spent, { cents: false })} of {money(total, { cents: false })}
@@ -106,7 +106,7 @@ export function GroupSection({
       title={<SectionTitle color={GROUP_COLOR[group]} label={GROUP_LABEL[group]} total={budget} spent={spent} />}
       description={GROUP_HINT[group]}
     >
-      <div className="hidden grid-cols-[minmax(0,1.4fr)_8rem_6.5rem_6.5rem_minmax(0,1.2fr)_5rem_2.5rem] gap-4 border-y border-hairline px-5 py-2 text-[0.7rem] font-medium tracking-wide text-faint uppercase md:grid">
+      <div className="hidden grid-cols-[minmax(0,1.4fr)_8rem_6.5rem_6.5rem_minmax(0,1.2fr)_5rem_2.5rem] gap-4 border-y border-hairline py-2 text-[0.8125rem] font-medium text-muted-foreground md:grid">
         <span>Category</span>
         <span className="text-right">Budget</span>
         <span className="text-right">Spent</span>
@@ -119,7 +119,7 @@ export function GroupSection({
         {rows.map((r, i) => (
           <li
             key={r.category.id}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-hairline px-5 py-3 transition-colors last:border-b-0 hover:bg-muted/30 md:grid-cols-[minmax(0,1.4fr)_8rem_6.5rem_6.5rem_minmax(0,1.2fr)_5rem_2.5rem]"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-hairline py-3 transition-colors last:border-b-0 hover:bg-muted md:grid-cols-[minmax(0,1.4fr)_8rem_6.5rem_6.5rem_minmax(0,1.2fr)_5rem_2.5rem]"
           >
             <span className="flex min-w-0 items-center gap-3 font-medium">
               <IconTile icon={r.category.icon} color={GROUP_COLOR[group]} />
@@ -158,7 +158,7 @@ export function GroupSection({
             </span>
           </li>
         ))}
-        {rows.length === 0 && <li className="px-5 py-6 text-sm text-muted-foreground">No categories in this group.</li>}
+        {rows.length === 0 && <li className="py-6 text-sm text-muted-foreground">No categories in this group.</li>}
       </ul>
     </Panel>
   )
@@ -187,7 +187,7 @@ export function IncomeSection() {
           return (
             <li
               key={c.id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-hairline px-5 py-3 last:border-b-0 md:grid-cols-[minmax(0,1.4fr)_8rem_6.5rem_6.5rem_minmax(0,1.2fr)_5rem_2.5rem]"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-hairline py-3 last:border-b-0 md:grid-cols-[minmax(0,1.4fr)_8rem_6.5rem_6.5rem_minmax(0,1.2fr)_5rem_2.5rem]"
             >
               <span className="flex min-w-0 items-center gap-3 text-sm font-medium">
                 <IconTile icon={c.icon} color="var(--income)" />

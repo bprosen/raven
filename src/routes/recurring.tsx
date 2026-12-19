@@ -108,7 +108,7 @@ function RecurringPage() {
         >
           <ul className="border-t border-hairline">
             {sorted.length === 0 && (
-              <li className="px-5 py-12 text-center text-sm text-muted-foreground">
+              <li className="py-12 text-center text-sm text-muted-foreground">
                 No recurring rules yet. Add rent, subscriptions or your paycheck to forecast the month.
               </li>
             )}
@@ -148,15 +148,13 @@ function RuleRow({ rule: r, onEdit }: { rule: RecurringRule; onEdit: () => void 
       initial={false}
       animate={{ opacity: r.active ? 1 : 0.55 }}
       transition={{ duration: 0.15 }}
-      className="group flex items-center gap-3 border-b border-hairline px-5 py-3 transition-colors last:border-b-0 hover:bg-muted/30"
+      className="group flex items-center gap-3 border-b border-hairline py-3 transition-colors last:border-b-0 hover:bg-muted"
     >
       <IconTile icon={cat?.icon ?? "tag"} className="size-9" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">{r.name}</div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="rounded-full border border-border px-2 py-px text-[0.68rem]">
-            {FREQUENCY_LABEL[r.frequency]}
-          </span>
+          <span className="rounded-sm border border-border px-2 py-px text-xs">{FREQUENCY_LABEL[r.frequency]}</span>
           <span className="truncate">{next ? `next ${formatDate(next, locale)}` : "no upcoming date"}</span>
         </div>
       </div>

@@ -102,7 +102,7 @@ function TransactionsPage() {
 
       <QuickAdd />
 
-      <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border shadow-(--card-shadow)">
+      <div className="grid grid-cols-3 gap-px border-y border-border bg-border">
         <Figure label="Money in" value={income} />
         <Figure label="Money out" value={outflow} />
         <Figure label={`Net · ${rows.length} transactions`} value={income - outflow} signed />

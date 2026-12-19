@@ -54,7 +54,7 @@ export function SavingsScenario({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(260px,320px)_1fr]">
       <div className="grid content-start gap-5">
-        <p className="rounded-xl border border-hairline bg-muted/40 p-3.5 text-xs leading-relaxed text-muted-foreground">
+        <p className="border-l-2 border-border pl-3.5 text-[0.8125rem] leading-relaxed text-muted-foreground">
           Your average over the last {months} months: {money(baseline.income, { cents: false })} in,{" "}
           {money(baseline.needs, { cents: false })} on needs, {money(baseline.wants, { cents: false })} on wants.
         </p>

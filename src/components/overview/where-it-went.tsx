@@ -50,16 +50,16 @@ export function WhereItWent({ className }: { className?: string }) {
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
                   className={cn(
-                    "grid w-full grid-cols-[auto_1fr_auto] items-center gap-3 rounded-xl px-3 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                    "grid w-full grid-cols-[auto_1fr_auto] items-center gap-3 px-2 py-2 text-left text-[0.9375rem] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                     active === i ? "bg-muted" : "hover:bg-muted/50",
                   )}
                 >
-                  <span className="size-2.5 rounded-full" style={{ background: s.color }} aria-hidden />
+                  <span className="size-2.5" style={{ background: s.color }} aria-hidden />
                   <span className="min-w-0">
                     <span className="block truncate">{s.label}</span>
-                    <span className="mt-1 block h-1 overflow-hidden rounded-full bg-muted">
+                    <span className="mt-1 block h-1 overflow-hidden bg-(--track)">
                       <motion.span
-                        className="block h-full rounded-full"
+                        className="block h-full"
                         style={{ background: s.color }}
                         initial={{ width: 0 }}
                         animate={{ width: `${total ? (s.value / total) * 100 : 0}%` }}
@@ -69,7 +69,7 @@ export function WhereItWent({ className }: { className?: string }) {
                   </span>
                   <span className="num text-right font-medium">
                     {money(s.value, { cents: false })}
-                    <span className="block text-[0.7rem] font-normal text-faint">
+                    <span className="block text-xs font-normal text-faint">
                       {total ? Math.round((s.value / total) * 100) : 0}%
                     </span>
                   </span>

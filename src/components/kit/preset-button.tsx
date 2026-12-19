@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 /**
  * A shortcut that sets a value to a preset. When the current value matches,
- * it shows a quiet selected state (not the primary gradient, which is for
+ * it shows a quiet selected state (not the solid primary fill, which is for
  * actions), so values passing through presets don't flash.
  */
 export function PresetButton({
@@ -17,7 +17,7 @@ export function PresetButton({
       type="button"
       variant="outline"
       aria-pressed={selected}
-      className={cn(selected && "border-primary/50 bg-accent text-foreground hover:bg-accent", className)}
+      className={cn(selected && "border-link bg-accent text-foreground hover:bg-accent", className)}
       {...props}
     />
   )

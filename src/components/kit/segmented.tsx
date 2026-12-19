@@ -43,7 +43,7 @@ export function Segmented<T extends string>({
       }}
       aria-label={ariaLabel}
       className={cn(
-        "relative inline-flex items-center gap-0.5 rounded-lg bg-muted p-0.5",
+        "relative inline-flex items-center rounded-md border border-input bg-background p-0.5",
         stretch && "flex w-full",
         className,
       )}
@@ -56,16 +56,16 @@ export function Segmented<T extends string>({
             value={o.value}
             disabled={o.disabled}
             className={cn(
-              "relative z-0 inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40",
+              "relative z-0 inline-flex items-center justify-center gap-1.5 rounded-sm font-medium whitespace-nowrap outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-ring disabled:text-faint",
               size === "sm" ? "h-7 px-2.5 text-xs" : "h-8 px-3 text-[0.8125rem]",
               stretch && "flex-1",
-              active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+              active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-0 -z-10 rounded-md bg-surface shadow-[0_1px_2px_oklch(0_0_0/0.12)] ring-1 ring-border"
+                className="absolute inset-0 -z-10 rounded-sm bg-primary"
                 transition={spring}
               />
             )}

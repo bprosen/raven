@@ -19,6 +19,15 @@ describe("Overview page", () => {
     expect(within(health as HTMLElement).getByText("Rent")).toBeInTheDocument()
   })
 
+  it("draws each category's spending as a usage bar with its status in words", async () => {
+    await renderApp("/")
+    const health = screen.getByRole("heading", { name: "Closest to the limit" }).closest("section") as HTMLElement
+    expect(within(health).getAllByRole("img", { name: /% used$|^No budget set$/ }).length).toBeGreaterThan(0)
+    expect(
+      within(health).getAllByText(/^(On track|Fully used|Close to limit|Over budget|No budget set)$/).length,
+    ).toBeGreaterThan(0)
+  })
+
   it("shows upcoming scheduled bills", async () => {
     await renderApp("/")
     expect(screen.getByText("Gym membership")).toBeInTheDocument()

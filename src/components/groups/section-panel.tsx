@@ -54,7 +54,7 @@ export function SectionPanel({
       style={toneStyle(section)}
       title={
         <span className="flex items-center gap-2.5">
-          <span className="size-3 rounded-full" style={{ background: color }} aria-hidden />
+          <span className="size-3" style={{ background: color }} aria-hidden />
           {SECTION_LABEL(section)}
           <span className="num text-xs font-normal text-muted-foreground">
             {money(sum(categories.map((c) => c.defaultBudget)), { cents: false })} / mo by default
@@ -70,7 +70,7 @@ export function SectionPanel({
         </Button>
       }
     >
-      <div className="hidden grid-cols-[minmax(0,1.6fr)_9rem_7rem_7rem_6rem_5rem] gap-4 border-y border-hairline px-5 py-2 text-[0.7rem] font-medium tracking-wide text-faint uppercase md:grid">
+      <div className="hidden grid-cols-[minmax(0,1.6fr)_9rem_7rem_7rem_6rem_5rem] gap-4 border-y border-hairline py-2 text-[0.8125rem] font-medium text-muted-foreground md:grid">
         <span>Category</span>
         <span className="text-right">{income ? "Expected / mo" : "Default"}</span>
         <span className="text-right">This month</span>
@@ -85,7 +85,7 @@ export function SectionPanel({
           return (
             <li
               key={c.id}
-              className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 border-b border-hairline px-5 py-3 transition-colors last:border-b-0 hover:bg-muted/30 md:grid-cols-[minmax(0,1.6fr)_9rem_7rem_7rem_6rem_5rem]"
+              className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 border-b border-hairline py-3 transition-colors last:border-b-0 hover:bg-muted md:grid-cols-[minmax(0,1.6fr)_9rem_7rem_7rem_6rem_5rem]"
             >
               <span className="flex min-w-0 items-center gap-3 text-sm font-medium">
                 <IconTile icon={c.icon} color={c.group ? GROUP_COLOR[c.group] : "var(--income)"} />
@@ -132,7 +132,7 @@ export function SectionPanel({
           )
         })}
         {categories.length === 0 && (
-          <li className="px-5 py-8 text-center text-sm text-muted-foreground">
+          <li className="py-8 text-center text-sm text-muted-foreground">
             No categories yet.{" "}
             <button type="button" className="font-medium text-foreground underline underline-offset-4" onClick={onAdd}>
               Add one
@@ -178,7 +178,7 @@ export function CategoryMenu({
                   toast.success(`${category.name} moved to ${GROUP_LABEL[g]}`)
                 }}
               >
-                <span className="size-2.5 rounded-full" style={{ background: GROUP_COLOR[g] }} aria-hidden />
+                <span className="size-2.5" style={{ background: GROUP_COLOR[g] }} aria-hidden />
                 {GROUP_LABEL[g]}
               </DropdownMenuItem>
             ))}

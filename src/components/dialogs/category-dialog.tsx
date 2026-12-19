@@ -127,7 +127,7 @@ export function CategoryDialog({ draft, onClose }: { draft: CategoryDraft | null
                     aria-pressed={form.group === g}
                     onClick={() => set("group", g)}
                     className={cn(
-                      "flex items-center gap-2 rounded-xl border border-border px-3 py-2.5 text-left text-sm transition hover:bg-muted",
+                      "flex items-center gap-2 rounded-md border border-input px-3 py-2.5 text-left text-sm transition hover:bg-muted",
                       form.group === g && "border-transparent ring-2 ring-(--tone)",
                     )}
                     style={cssVars({ "--tone": GROUP_COLOR[g] })}

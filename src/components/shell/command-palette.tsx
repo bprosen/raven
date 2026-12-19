@@ -148,7 +148,7 @@ export function CommandPalette() {
             const active = document.activeElement
             if (active && active !== document.body && !content.current?.contains(active)) e.preventDefault()
           }}
-          className="fixed top-[12vh] left-1/2 z-50 w-[min(560px,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-popover shadow-(--overlay-shadow) outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.97] data-open:slide-in-from-top-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.98]"
+          className="fixed top-[12vh] left-1/2 z-50 w-[min(560px,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-md border border-border bg-popover shadow-(--overlay-shadow) outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.97] data-open:slide-in-from-top-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.98]"
         >
           <DialogPrimitive.Title className="sr-only">Command palette</DialogPrimitive.Title>
           <Command shouldFilter={false} loop className="bg-popover">
@@ -223,7 +223,7 @@ export function CommandPalette() {
                 </Command.Group>
               )}
             </Command.List>
-            <div className="flex items-center gap-4 border-t border-hairline px-4 py-2.5 text-[0.7rem] text-faint">
+            <div className="flex items-center gap-4 border-t border-hairline px-4 py-2.5 text-xs text-faint">
               <span className="inline-flex items-center gap-1.5">
                 <Kbd>↑</Kbd>
                 <Kbd>↓</Kbd> move

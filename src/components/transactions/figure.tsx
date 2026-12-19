@@ -5,8 +5,8 @@ import { rise } from "@/lib/motion"
 /** One of the totals above the ledger. */
 export function Figure({ label, value, signed }: { label: string; value: number; signed?: boolean }) {
   return (
-    <motion.div variants={rise} className="bg-surface px-5 py-3.5">
-      <div className="truncate text-[0.8125rem] text-muted-foreground">{label}</div>
+    <motion.div variants={rise} className="bg-background py-3.5 pr-3 pl-4 first:pl-0">
+      <div className="eyebrow truncate">{label}</div>
       <div className="display mt-1 text-xl">
         <Money value={value} signed={signed} />
       </div>

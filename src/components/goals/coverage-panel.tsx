@@ -48,9 +48,9 @@ export function CoveragePanel({
                 const fill = Math.max(0, Math.min(1, coverage.months - i))
                 return (
                   // biome-ignore lint/suspicious/noArrayIndexKey: fixed month slots
-                  <div key={i} className="h-3 overflow-hidden rounded-full bg-muted">
+                  <div key={i} className="h-2 overflow-hidden bg-(--track)">
                     <motion.div
-                      className="h-full rounded-full"
+                      className="h-full"
                       style={{ background: "var(--tone)", boxShadow: "0 0 10px var(--tone)" }}
                       initial={{ width: 0 }}
                       animate={{ width: `${fill * 100}%` }}
@@ -60,7 +60,7 @@ export function CoveragePanel({
                 )
               })}
             </div>
-            <div className="mt-2 grid grid-cols-6 text-[0.68rem] text-faint">
+            <div className="mt-2 grid grid-cols-6 text-xs text-faint">
               {Array.from({ length: COVERAGE_TARGET }, (_, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: fixed month slots
                 <span key={i} className="text-right">

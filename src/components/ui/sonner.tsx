@@ -31,7 +31,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "1rem",
+          "--border-radius": "4px",
         } as React.CSSProperties
       }
       toastOptions={{
@@ -39,7 +39,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           toast: "cn-toast ! !shadow-(--overlay-shadow)",
           success: "[&_[data-icon]]:text-(--good)",
           error: "[&_[data-icon]]:text-(--bad)",
-          actionButton: "!rounded-full !bg-primary !text-primary-foreground !font-medium",
+          actionButton: "!rounded-sm !bg-primary !text-primary-foreground !font-semibold",
         },
       }}
       {...props}

@@ -12,12 +12,12 @@ export function MonthProgress({ month, progress }: { month: string; progress: nu
   return (
     <div className="flex items-center gap-3 text-xs text-muted-foreground">
       <span className="num">{label}</span>
-      <div className="h-1 w-28 overflow-hidden rounded-full bg-muted" aria-hidden>
+      <div className="h-1 w-28 overflow-hidden bg-(--track)" aria-hidden>
         <motion.div
-          className="h-full rounded-full sheen-bg"
+          className="h-full bg-foreground"
           initial={{ width: 0 }}
           animate={{ width: `${Math.min(1, progress) * 100}%` }}
-          transition={{ duration: 1, ease: EASE_OUT, delay: 0.2 }}
+          transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.25 }}
         />
       </div>
     </div>

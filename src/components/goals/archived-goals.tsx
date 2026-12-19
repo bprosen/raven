@@ -14,7 +14,7 @@ export function ArchivedGoals({ goals }: { goals: Goal[] }) {
         {goals.map((g) => (
           <li
             key={g.id}
-            className="flex items-center justify-between gap-3 rounded-xl border border-hairline px-3 py-2 text-sm"
+            className="flex items-center justify-between gap-3 border-b border-border py-2.5 text-sm last:border-b-0"
           >
             <span className="truncate">
               {g.name} <span className="text-muted-foreground">· target {money(g.target, { cents: false })}</span>
