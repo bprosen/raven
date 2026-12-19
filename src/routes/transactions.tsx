@@ -10,6 +10,7 @@ import { Segmented } from "@/components/kit/segmented"
 import { BulkBar } from "@/components/transactions/bulk-bar"
 import { Figure } from "@/components/transactions/figure"
 import { Ledger, type Row } from "@/components/transactions/ledger"
+import { QuickAdd } from "@/components/transactions/quick-add"
 import { isSort, SORTS, type Sort } from "@/components/transactions/sorts"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -98,6 +99,8 @@ function TransactionsPage() {
   return (
     <Stagger className="grid gap-4 md:gap-5">
       <PageHeader title="Transactions" meta={scope === "all" ? "All time" : formatMonth(month, locale)} />
+
+      <QuickAdd />
 
       <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border shadow-(--card-shadow)">
         <Figure label="Money in" value={income} />

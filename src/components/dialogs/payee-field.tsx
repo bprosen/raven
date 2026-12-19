@@ -2,20 +2,38 @@ import { useId, useMemo } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { pastPayees } from "@/domain/payees"
+import type { TxType } from "@/domain/types"
+import { cn } from "@/lib/utils"
 import { useBudget } from "@/store/budget-store"
 
-/** The payee box for spending, offering payees you've used before. */
-export function PayeeField({ value, onChange }: { value: string; onChange: (name: string) => void }) {
+/** Longest payee the server accepts (see `transactionSchema`). */
+export const PAYEE_MAX = 200
+
+interface Props {
+  value: string
+  onChange: (name: string) => void
+  id?: string
+  /** Which past payees to offer (default spending). */
+  type?: TxType
+  className?: string
+  labelClassName?: string
+}
+
+/** The payee box, offering payees you've used before for this type. */
+export function PayeeField({ value, onChange, id = "tx-payee", type = "expense", className, labelClassName }: Props) {
   const transactions = useBudget((s) => s.transactions)
-  const payees = useMemo(() => pastPayees(transactions, "expense"), [transactions])
+  const payees = useMemo(() => pastPayees(transactions, type), [transactions, type])
   const listId = useId()
   return (
-    <div className="grid gap-1.5">
-      <Label htmlFor="tx-payee">Payee</Label>
+    <div className={cn("grid gap-1.5", className)}>
+      <Label htmlFor={id} className={labelClassName}>
+        Payee
+      </Label>
       <Input
-        id="tx-payee"
+        id={id}
         placeholder="Store, person…"
         autoComplete="off"
+        maxLength={PAYEE_MAX}
         list={listId}
         value={value}
         onChange={(e) => onChange(e.target.value)}

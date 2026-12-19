@@ -11,11 +11,13 @@ import {
   Receipt,
   Search,
   Sun,
+  Zap,
 } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { PaletteItem } from "@/components/shell/palette-item"
+import { useOpenQuickAdd } from "@/components/transactions/use-quick-add"
 import { categoryMap } from "@/domain/calc"
 import { currentMonth, formatDate } from "@/domain/dates"
 import { useLocale, useMoney } from "@/hooks/use-money"
@@ -33,6 +35,8 @@ export function CommandPalette() {
   const setOpen = useUI((s) => s.setPaletteOpen)
   const openTx = useUI((s) => s.openTransaction)
   const navigate = useNavigate()
+  const openQuickAdd = useOpenQuickAdd()
+  const content = useRef<HTMLDivElement>(null)
   const { resolvedTheme, setTheme } = useTheme()
   const transactions = useBudget((s) => s.transactions)
   const categories = useBudget((s) => s.categories)
@@ -79,6 +83,14 @@ export function CommandPalette() {
       icon: Plus,
       shortcut: "N",
       run: () => openTx(),
+    },
+    {
+      id: "quick-add",
+      label: "Quick add",
+      hint: "Type transactions one line at a time",
+      icon: Zap,
+      shortcut: "A",
+      run: openQuickAdd,
     },
     {
       id: "post",
@@ -130,6 +142,12 @@ export function CommandPalette() {
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          ref={content}
+          // An action that moved focus elsewhere (the quick-add line, a dialog) keeps it.
+          onCloseAutoFocus={(e) => {
+            const active = document.activeElement
+            if (active && active !== document.body && !content.current?.contains(active)) e.preventDefault()
+          }}
           className="fixed top-[12vh] left-1/2 z-50 w-[min(560px,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-popover shadow-(--overlay-shadow) outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.97] data-open:slide-in-from-top-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.98]"
         >
           <DialogPrimitive.Title className="sr-only">Command palette</DialogPrimitive.Title>
