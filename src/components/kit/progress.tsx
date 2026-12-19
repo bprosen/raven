@@ -119,12 +119,22 @@ export function Meter({
 }) {
   const extra = Math.min(delay, 0.4)
   const unbudgeted = status === "unbudgeted"
-  const over = !unbudgeted && ratio > 1
-  // When over, the bar spans 0..ratio, so the limit lands at 1 / ratio.
+  // Only overspending shows red: a savings category past its target is "funded", not over.
+  const over = status === "over" && ratio > 1
+  // Spending with nothing available (ratio = ∞) has no limit to place on the bar.
+  const finite = Number.isFinite(ratio)
+  // When over, the bar spans 0..ratio, so the limit lands at 1 / ratio; with
+  // nothing available the limit is 0 and all of it is past the limit.
   const scale = over ? ratio : 1
-  const fill = unbudgeted ? 1 : Math.max(0, Math.min(1, ratio)) / scale
-  const tick = pace !== undefined && pace > 0 && pace < 1 && !unbudgeted ? pace / scale : undefined
-  const label = unbudgeted ? "No budget set" : `${Math.round(ratio * 100)}% used`
+  const fill = unbudgeted ? 1 : !finite ? (over ? 0 : 1) : Math.max(0, Math.min(1, ratio)) / scale
+  const tick = pace !== undefined && pace > 0 && pace < 1 && !unbudgeted && finite ? pace / scale : undefined
+  const label = unbudgeted
+    ? "No budget set"
+    : !finite
+      ? over
+        ? "Over budget, nothing was available"
+        : "Nothing was available"
+      : `${Math.round(ratio * 100)}% used`
   return (
     <span
       role="img"

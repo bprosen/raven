@@ -24,6 +24,32 @@ describe("Meter", () => {
     expect(Number.parseFloat(tick?.style.left ?? "")).toBeCloseTo(36.25)
   })
 
+  it("never shows red for a savings category past its target", () => {
+    render(<Meter ratio={1.25} status="funded" pace={0.5} />)
+    const [fill, tick] = parts(bar("125% used"))
+    expect(fill?.style.width).toBe("100%")
+    expect(tick?.className).not.toContain("bg-(--bad)")
+    expect(tick?.style.left).toBe("50%")
+  })
+
+  it("shows a full bar, not an empty red one, when nothing was available for savings", () => {
+    render(<Meter ratio={Number.POSITIVE_INFINITY} status="under" pace={0.5} />)
+    const [fill, ...rest] = parts(bar("Nothing was available"))
+    expect(fill?.style.width).toBe("100%")
+    expect(fill?.style.background).toBe("var(--needs)")
+    expect(rest).toHaveLength(0)
+    expect(screen.queryByRole("img", { name: /Infinity/ })).toBeNull()
+  })
+
+  it("shows all of it past the limit when spending had nothing available", () => {
+    render(<Meter ratio={Number.POSITIVE_INFINITY} status="over" pace={0.5} />)
+    const [fill, over, ...rest] = parts(bar("Over budget, nothing was available"))
+    expect(fill?.style.width).toBe("0%")
+    expect(over?.style.left).toBe("0%")
+    expect(over?.className).toContain("bg-(--bad)")
+    expect(rest).toHaveLength(0)
+  })
+
   it("leaves the pace tick off at the edges of the month and without a budget", () => {
     const { rerender } = render(<Meter ratio={0.2} status="under" pace={1} />)
     expect(parts(bar("20% used"))).toHaveLength(1)
