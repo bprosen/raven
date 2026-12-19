@@ -14,6 +14,7 @@ export const Route = createFileRoute("/settings")({ component: SettingsPage })
 const SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: ["⌘", "K"], label: "Search, jump, run actions" },
   { keys: ["N"], label: "New transaction" },
+  { keys: ["A"], label: "Quick add" },
   { keys: ["["], label: "Previous month" },
   { keys: ["]"], label: "Next month" },
   { keys: ["esc"], label: "Close any dialog" },

@@ -14,6 +14,10 @@ interface UIState {
   /** The account last used for a new transaction, offered as the default next time. */
   lastAccountId?: string
   setLastAccountId: (id: string | undefined) => void
+
+  /** Set to move focus to the quick-add box once it's on screen. */
+  quickAddRequested: boolean
+  setQuickAddRequested: (requested: boolean) => void
 }
 
 /** Ephemeral UI state shared across routes (overlays any page can open). */
@@ -27,4 +31,7 @@ export const useUI = create<UIState>()((set) => ({
 
   lastAccountId: undefined,
   setLastAccountId: (lastAccountId) => set({ lastAccountId }),
+
+  quickAddRequested: false,
+  setQuickAddRequested: (quickAddRequested) => set({ quickAddRequested, paletteOpen: false }),
 }))

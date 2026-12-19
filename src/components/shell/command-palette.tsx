@@ -11,6 +11,7 @@ import {
   Receipt,
   Search,
   Sun,
+  Zap,
 } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 import { useEffect, useMemo, useState } from "react"
@@ -79,6 +80,17 @@ export function CommandPalette() {
       icon: Plus,
       shortcut: "N",
       run: () => openTx(),
+    },
+    {
+      id: "quick-add",
+      label: "Quick add",
+      hint: "Type transactions one line at a time",
+      icon: Zap,
+      shortcut: "A",
+      run: () => {
+        useUI.getState().setQuickAddRequested(true)
+        navigate({ to: "/transactions" })
+      },
     },
     {
       id: "post",
